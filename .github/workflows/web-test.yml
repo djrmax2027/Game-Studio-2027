@@ -32,6 +32,15 @@ jobs:
         with:
           ref: ${{ inputs.target_branch || github.ref }}
 
+      - name: Install Python for asset pipeline
+        run: |
+          set -eu
+          if ! command -v python3 >/dev/null 2>&1; then
+            apt-get update
+            apt-get install -y --no-install-recommends python3
+          fi
+          python3 --version
+
       - name: Install matching Godot Web export templates
         run: |
           set -eu
@@ -41,7 +50,7 @@ jobs:
           mkdir -p "$TEMPLATE_DIR"
           wget -q "https://github.com/godotengine/godot/releases/download/${GODOT_VERSION}-stable/Godot_v${GODOT_VERSION}-stable_export_templates.tpz" -O "$TMP_DIR/templates.tpz"
           unzip -q "$TMP_DIR/templates.tpz" -d "$TMP_DIR/unpacked"
-          find "$TMP_DIR/unpacked" -type f -exec cp {} "$TEMPLATE_DIR/" \;
+          find "$TMP_DIR/unpacked" -type f -exec cp {} "$TEMPLATE_DIR/" \\;
           test -f "$TEMPLATE_DIR/web_nothreads_debug.zip"
           test -f "$TEMPLATE_DIR/web_nothreads_release.zip"
 
@@ -99,7 +108,7 @@ jobs:
           mkdir -p game/build/web
           godot --headless --path game --export-release "Web" build/web/index.html
           test -s game/build/web/index.html
-          find game/build/web -maxdepth 1 -type f -printf '%f %s bytes\n' | sort
+          find game/build/web -maxdepth 1 -type f -printf '%f %s bytes\\n' | sort
 
       - name: Upload web build
         uses: actions/upload-pages-artifact@v3
