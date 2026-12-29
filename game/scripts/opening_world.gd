@@ -34,8 +34,8 @@ func _build_environment() -> void:
 	sky.sky_material = sky_material
 	environment.sky = sky
 	environment.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
-	environment.ambient_light_color = Color(0.22, 0.24, 0.31)
-	environment.ambient_light_energy = 0.48
+	environment.ambient_light_color = Color(0.34, 0.37, 0.46)
+	environment.ambient_light_energy = 0.82
 	environment.tonemap_mode = Environment.TONE_MAPPER_FILMIC
 	env.environment = environment
 	add_child(env)
@@ -43,15 +43,15 @@ func _build_environment() -> void:
 	var moon := DirectionalLight3D.new()
 	moon.rotation = Vector3(deg_to_rad(-48), deg_to_rad(-28), 0)
 	moon.light_color = Color(0.48, 0.56, 0.78)
-	moon.light_energy = 0.30
+	moon.light_energy = 0.58
 	moon.shadow_enabled = true
 	add_child(moon)
 
-	_add_box("Ground", Vector3(0, -0.35, -5), Vector3(64, 0.6, 64), Color(0.075, 0.085, 0.065), true)
+	_add_box("Ground", Vector3(0, -0.35, -5), Vector3(64, 0.6, 64), Color(0.13, 0.15, 0.11), true)
 
 func _build_tent() -> void:
 	var canvas := Color(0.16, 0.19, 0.13)
-	_add_box("TentFloor", Vector3(0, 0.03, 0.5), Vector3(3.1, 0.12, 5.8), Color(0.09, 0.1, 0.075), true)
+	_add_box("TentFloor", Vector3(0, 0.03, 0.5), Vector3(3.1, 0.12, 5.8), Color(0.15, 0.17, 0.12), true)
 	_add_box("TentLeftWall", Vector3(-1.48, 0.95, 0.5), Vector3(0.12, 1.9, 5.7), canvas, true)
 	_add_box("TentRightWall", Vector3(1.48, 0.95, 0.5), Vector3(0.12, 1.9, 5.7), canvas, true)
 	_add_box("TentBackWall", Vector3(0, 0.95, 3.34), Vector3(3.0, 1.9, 0.12), canvas, true)
@@ -86,8 +86,8 @@ func _build_forest_edge() -> void:
 		if absf(x) < 2.2 and z > -19.0:
 			continue
 		var trunk_height := 4.0 + float(i % 4) * 0.8
-		_add_cylinder("TreeTrunk_%d" % i, Vector3(x, trunk_height * 0.5, z), 0.22 + float(i % 3) * 0.07, trunk_height, Color(0.09, 0.065, 0.045), true)
-		_add_sphere("TreeCanopy_%d" % i, Vector3(x, trunk_height + 1.0, z), 1.4 + float(i % 3) * 0.3, Color(0.025, 0.07, 0.045), false)
+		_add_cylinder("TreeTrunk_%d" % i, Vector3(x, trunk_height * 0.5, z), 0.22 + float(i % 3) * 0.07, trunk_height, Color(0.16, 0.115, 0.075), true)
+		_add_sphere("TreeCanopy_%d" % i, Vector3(x, trunk_height + 1.0, z), 1.4 + float(i % 3) * 0.3, Color(0.065, 0.14, 0.085), false)
 
 func _build_ui() -> void:
 	var layer := CanvasLayer.new()
