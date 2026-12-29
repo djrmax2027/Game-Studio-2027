@@ -1,4 +1,4 @@
-name: Build and publish lighting improvement pass 1
+name: Build and publish lighting improvement pass 2
 
 on:
   workflow_dispatch:
@@ -24,7 +24,7 @@ jobs:
       - name: Checkout tested lighting improvement branch
         uses: actions/checkout@v4
         with:
-          ref: feature/lighting-flashlight-pass1
+          ref: feature/lighting-flashlight-pass2
 
       - name: Install matching Godot Web export templates
         run: |
