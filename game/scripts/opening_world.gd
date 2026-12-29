@@ -18,7 +18,7 @@ func _ready() -> void:
 	objective_label.text = "OBJETIVO  •  Saia da barraca e descubra o que aconteceu."
 
 func _is_mobile_target() -> bool:
-	return OS.has_feature("web") or DisplayServer.is_touchscreen_available()
+	return OS.has_feature("web") or OS.has_feature("android") or OS.has_feature("ios") or DisplayServer.is_touchscreen_available()
 
 func _build_environment() -> void:
 	var env := WorldEnvironment.new()
@@ -198,9 +198,13 @@ func _press_touch_action(action: String) -> void:
 func _release_touch_action(action: String) -> void:
 	Input.action_release(action)
 
-func _tap_touch_action(action: String) -> void:
-	Input.action_press(action)
-	Input.action_release(action)
+func _toggle_flashlight() -> void:
+	var player := get_node_or_null("Player")
+	if player == null:
+		return
+	var light := player.get_node_or_null("Camera3D/Flashlight") as SpotLight3D
+	if light != null:
+		light.visible = not light.visible
 
 func _process(_delta: float) -> void:
 	if Input.is_action_just_pressed("interact"):
