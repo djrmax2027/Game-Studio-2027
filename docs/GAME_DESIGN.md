@@ -16,11 +16,11 @@ O acampamento está destruído: barracas rasgadas, mochilas e roupas espalhadas,
 
 Sem saber o que atacou o grupo, ele segue rastros pela mata. Encontra uma casa de madeira abandonada, onde pode buscar abrigo e suprimentos. Bilhetes, fotografias, objetos e pistas ambientais revelam aos poucos que a floresta esconde algo ligado às lendas do folclore brasileiro.
 
-Desde pequeno, o menino usa um colar com um amuleto antigo, herdado de sua família. A tradição é transmiti-lo de geração em geração, de pai para filho, desde os tempos de seus tataravós — embora a história completa de sua origem tenha se perdido ou seja mantida em segredo. Para ele, sempre foi apenas uma lembrança de família. Na noite do desaparecimento, porém, o amuleto reage quando uma presença sobrenatural se aproxima: esquenta, vibra ou emite um brilho muito discreto. As reações devem ser sutis no começo, para que o jogador não entenda imediatamente seu significado.
+Desde pequeno, o menino usa um colar com um amuleto de proteção que pertence à família há muitas gerações. Ele foi passado de pai para filho desde os tempos dos tataravós, acompanhado de histórias e alertas contados pelos tataravós, bisavós e avós sobre as lendas e perigos daquela região. O amuleto é uma herança de família e um símbolo dessa tradição; não significa que o menino tenha poderes especiais ou uma ligação sobrenatural de sangue.
 
-A investigação revela que a linhagem do menino está ligada a uma antiga lenda da região. O colar pode ser uma proteção, uma chave ou um sinal de reconhecimento para a entidade — mas sua verdadeira função permanece um mistério. Isso levanta uma nova pergunta: o menino foi poupado por causa do amuleto, ou a entidade estava esperando que ele finalmente descobrisse sua origem?
+Na noite do ataque, o amuleto ajuda o menino a sobreviver. Em meio ao caos, a criatura não consegue alcançá-lo enquanto ele está protegido dentro da barraca, como se alguma força ligada ao amuleto a mantivesse afastada naquele momento. O menino não compreende o que aconteceu. O amuleto não é uma proteção absoluta: não o torna invencível, não impede todos os perigos e não substitui a necessidade de fugir, esconder-se e tomar decisões para sobreviver. A forma exata como ele o protegeu pode permanecer parcialmente inexplicada.
 
-**Pergunta central:** o que aconteceu naquela noite, quem — ou o que — atacou o acampamento, e qual é a ligação entre o menino, o amuleto e a antiga lenda da região?
+**Pergunta central:** o que aconteceu naquela noite, quem — ou o que — atacou o acampamento, e como o amuleto conseguiu ajudar o menino a sobreviver?
 
 **Fantasia do jogador:** sentir-se vulnerável em uma floresta brasileira enorme e ameaçadora, investigar uma tragédia e sobreviver usando atenção, inteligência e coragem.
 
@@ -62,10 +62,9 @@ A investigação revela que a linhagem do menino está ligada a uma antiga lenda
 
 ### Capítulo 4 — O Que Aconteceu
 - O menino reúne evidências sobre a noite do desaparecimento.
-- Registros antigos, símbolos e relatos apontam para uma lenda regional e para uma família que guardava um amuleto por muitas gerações.
-- Ele percebe que o desenho gravado no próprio colar aparece em documentos e lugares da mata.
-- Descobre que o ataque pode estar ligado a algo que o grupo encontrou ou perturbou — e que sua sobrevivência talvez não tenha sido acaso.
-- As pistas explicam parte dos acontecimentos, mas não revelam de imediato se o amuleto protege o menino ou o identifica para a entidade.
+- Registros antigos e relatos dos moradores apresentam as lendas que os antepassados da família contavam e explicam por que o amuleto era tratado como proteção.
+- O menino começa a considerar que o amuleto realmente o ajudou a sobreviver ao ataque, embora não saiba exatamente como.
+- Descobre que o ataque pode estar ligado a algo que o grupo encontrou ou perturbou; sua sobrevivência não foi necessariamente sorte, mas o amuleto também não garante que ele esteja seguro.
 - Final sugerido: o jogador alcança um caminho de saída, mas ouve novamente o sinal que marcou o início da noite. O destino dos demais amigos e a verdadeira natureza da mata podem sustentar uma continuação.
 
 ## 5. Criaturas do folclore
@@ -86,7 +85,7 @@ As aparições serão graduais. Na primeira versão jogável, implementar soment
 - **Sobrevivência:** barra de energia para corrida; sem fome, sede ou crafting complexo na primeira versão.
 - **Perseguição:** esconder-se, quebrar linha de visão e escapar; sem armas de fogo.
 - **Investigação:** encontrar pistas e montar uma sequência simples dos acontecimentos em um caderno.
-- **Amuleto de família:** objeto narrativo herdado por gerações; reage discretamente perto de sinais sobrenaturais e funciona como pista, sem virar uma arma ou solução automática.
+- **Amuleto de proteção:** herança familiar passada por gerações, preservada por causa das antigas histórias e lendas da região. Ajuda o menino a sobreviver a uma situação específica, mas não funciona como escudo permanente, detector de criaturas ou arma.
 - **Objetivos:** tarefas curtas e claras, comunicadas pelo ambiente e pelo caderno.
 
 ## 7. Primeiro protótipo jogável
@@ -124,7 +123,6 @@ Experiência de aproximadamente 10–15 minutos:
 - Quem é o amigo reconhecido e qual objeto os conecta?
 - Região brasileira fictícia que inspira a mata.
 - O que o grupo encontrou ou fez antes de dormir?
-- Qual é o nome e a origem exata do amuleto, e qual lenda regional explica sua função?
-- O amuleto protege o menino, identifica sua linhagem ou também cobra um preço?
-- O menino foi poupado por acaso ou por uma razão ligada às lendas?
+- Qual é a aparência e o nome do amuleto, e quais histórias os mais velhos contavam sobre ele?
+- Como mostrar que o amuleto ajudou naquela noite sem transformá-lo em proteção infalível?
 - Tom do final: esperançoso, misterioso ou ambíguo?
