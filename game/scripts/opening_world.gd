@@ -10,50 +10,34 @@ var active_touch_actions: Dictionary = {}
 
 
 func _input(event: InputEvent) -> void:
-	# Read raw multi-touch events; do not depend on mobile mouse emulation.
-	if event is InputEventScreenTouch:
-		if event.pressed:
-			var action := _touch_action_at(event.position)
-			if action != "":
-				active_touch_actions[event.index] = action
-				if action == "toggle_flashlight":
-					_toggle_flashlight()
-				elif action == "interact":
-					_try_interact()
-				else:
-					_set_player_touch_action(action, true)
-				get_viewport().set_input_as_handled()
-		else:
-			if active_touch_actions.has(event.index):
-				var action: String = active_touch_actions[event.index]
-				active_touch_actions.erase(event.index)
-				if action != "toggle_flashlight" and action != "interact":
-					_set_player_touch_action(action, false)
-				get_viewport().set_input_as_handled()
+	# A câmera recebe gestos feitos na área livre à direita, sem depender
+	# de um segundo nó receber o mesmo evento de toque.
+	if event is InputEventScreenDrag:
+		var viewport_size := get_viewport().get_visible_rect().size
+		var in_look_area := event.position.x > viewport_size.x * 0.40
+		var above_action_row := event.position.y < viewport_size.y - 150.0
+		if in_look_area and above_action_row:
+			var player := get_node_or_null("Player")
+			if player != null and player.has_method("apply_touch_look"):
+				player.call("apply_touch_look", event.relative)
 
 func _set_player_touch_action(action: String, pressed: bool) -> void:
 	var player := get_node_or_null("Player")
 	if player != null and player.has_method("set_touch_action"):
 		player.call("set_touch_action", action, pressed)
 
-func _touch_action_at(position: Vector2) -> String:
-	var viewport_size := get_viewport().get_visible_rect().size
-	var zones := [
-		{"action":"move_forward", "x":112.0, "y":0.77, "size":Vector2(74, 74), "right":false},
-		{"action":"move_back", "x":112.0, "y":0.91, "size":Vector2(74, 74), "right":false},
-		{"action":"move_left", "x":42.0, "y":0.84, "size":Vector2(74, 74), "right":false},
-		{"action":"move_right", "x":182.0, "y":0.84, "size":Vector2(74, 74), "right":false},
-		{"action":"sprint", "x":70.0, "y":0.68, "size":Vector2(116, 58), "right":false},
-		{"action":"toggle_flashlight", "x":60.0, "y":0.79, "size":Vector2(90, 70), "right":true},
-		{"action":"interact", "x":70.0, "y":0.91, "size":Vector2(126, 66), "right":true}
-	]
-	for zone in zones:
-		var center_x: float = viewport_size.x - zone.x if zone.right else zone.x
-		var center := Vector2(center_x, zone.y * viewport_size.y)
-		var size: Vector2 = zone.size
-		if Rect2(center - size * 0.5, size).has_point(position):
-			return zone.action
-	return ""
+func _on_touch_button_down(action: String) -> void:
+	match action:
+		"toggle_flashlight":
+			_toggle_flashlight()
+		"interact":
+			_try_interact()
+		_:
+			_set_player_touch_action(action, true)
+
+func _on_touch_button_up(action: String) -> void:
+	if action != "toggle_flashlight" and action != "interact":
+		_set_player_touch_action(action, false)
 
 func _ready() -> void:
 	_build_environment()
@@ -224,7 +208,9 @@ func _add_touch_button(parent: Control, caption: String, action: String, right_s
 	button.add_theme_stylebox_override("pressed", _touch_button_style(Color(0.22, 0.29, 0.19, 0.94)))
 	button.add_theme_stylebox_override("hover", _touch_button_style(Color(0.10, 0.15, 0.11, 0.9)))
 	button.focus_mode = Control.FOCUS_NONE
-	button.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	button.mouse_filter = Control.MOUSE_FILTER_STOP
+	button.button_down.connect(_on_touch_button_down.bind(action))
+	button.button_up.connect(_on_touch_button_up.bind(action))
 	parent.add_child(button)
 
 func _touch_button_style(fill: Color) -> StyleBoxFlat:
