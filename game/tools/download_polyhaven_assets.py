@@ -25,6 +25,54 @@ def download(url, destination):
     if os.path.getsize(destination) < 1024:
         raise RuntimeError("Downloaded texture is unexpectedly small: " + destination)
 
+
+def safe_relative_path(path):
+    parts = [part for part in path.replace("\\", "/").split("/") if part not in ("", ".")]
+    if not parts or any(part == ".." for part in parts):
+        raise RuntimeError("Unsafe Poly Haven dependency path: " + path)
+    return os.path.join(*parts)
+
+def find_gltf_record(node):
+    if isinstance(node, dict):
+        url = node.get("url")
+        if isinstance(url, str) and url.lower().split("?", 1)[0].endswith((".gltf", ".glb")):
+            return node
+        for value in node.values():
+            found = find_gltf_record(value)
+            if found:
+                return found
+    elif isinstance(node, list):
+        for value in node:
+            found = find_gltf_record(value)
+            if found:
+                return found
+    return None
+
+def download_polyhaven_model(asset_id, folder_name, root):
+    data = get_json(f"{BASE}/files/{asset_id}")
+    record = find_gltf_record(data)
+    if not record:
+        raise RuntimeError(f"No glTF/GLB download found for model {asset_id}")
+    folder = os.path.join(root, "models", folder_name)
+    os.makedirs(folder, exist_ok=True)
+    url = record["url"]
+    extension = ".glb" if url.lower().split("?", 1)[0].endswith(".glb") else ".gltf"
+    main_name = "forest_stump" + extension
+    download(url, os.path.join(folder, main_name))
+    includes = record.get("include", {})
+    for relative_path, info in includes.items():
+        if not isinstance(info, dict) or not info.get("url"):
+            continue
+        safe_path = safe_relative_path(relative_path)
+        destination = os.path.join(folder, safe_path)
+        os.makedirs(os.path.dirname(destination), exist_ok=True)
+        download(info["url"], destination)
+    return f"res://assets/polyhaven/models/{folder_name}/{main_name}"
+
+
+ASSET_MODELS = {"tree_stump_01": "forest_stump"}
+
+
 def main():
     root = os.path.join("game", "assets", "polyhaven")
     os.makedirs(root, exist_ok=True)
@@ -42,6 +90,11 @@ def main():
             download(variants["url"], destination)
             manifest.append(f"{asset_id} | {api_map} | 1K JPG | CC0 | {filename}")
             print("Downloaded", destination, os.path.getsize(destination), "bytes")
+    model_paths = {}
+    for asset_id, folder_name in ASSET_MODELS.items():
+        model_paths[folder_name] = download_polyhaven_model(asset_id, folder_name, root)
+        manifest.append(f"{asset_id} | glTF | 1K/available | CC0 | {model_paths[folder_name]}")
+        print("Downloaded model", model_paths[folder_name])
     with open(os.path.join(root, "ASSET_CREDITS.txt"), "w", encoding="utf-8") as credits:
         credits.write("PBR textures: Poly Haven (https://polyhaven.com), CC0.\n")
         credits.write("Assets: forrest_ground_01, mud_forest, bark_brown_01.\n")
