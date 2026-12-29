@@ -37,6 +37,7 @@ func _build_environment() -> void:
 	environment.ambient_light_color = Color(0.34, 0.37, 0.46)
 	environment.ambient_light_energy = 0.82
 	environment.tonemap_mode = Environment.TONE_MAPPER_FILMIC
+	GraphicsQuality.apply_environment(environment)
 	env.environment = environment
 	add_child(env)
 
