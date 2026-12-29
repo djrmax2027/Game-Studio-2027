@@ -14,8 +14,8 @@ func _input(event: InputEvent) -> void:
 	# de um segundo nó receber o mesmo evento de toque.
 	if event is InputEventScreenDrag:
 		var viewport_size := get_viewport().get_visible_rect().size
-		var in_look_area := event.position.x > viewport_size.x * 0.40
-		var above_action_row := event.position.y < viewport_size.y - 150.0
+		var in_look_area: bool = event.position.x > viewport_size.x * 0.40
+		var above_action_row: bool = event.position.y < viewport_size.y - 150.0
 		if in_look_area and above_action_row:
 			var player := get_node_or_null("Player")
 			if player != null and player.has_method("apply_touch_look"):
