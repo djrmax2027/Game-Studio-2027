@@ -1,0 +1,26 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/opening_world.gd" id="1_world"]
+
+[node name="OpeningWorld" type="Node3D"]
+script = ExtResource("1_world")
+
+[node name="Player" type="CharacterBody3D" parent="."]
+position = Vector3(0, 1.0, 1.2)
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Player"]
+shape = CapsuleShape3D.new()
+
+[node name="Camera3D" type="Camera3D" parent="Player"]
+position = Vector3(0, 0.55, 0)
+current = true
+fov = 78.0
+
+[node name="Flashlight" type="SpotLight3D" parent="Player/Camera3D"]
+position = Vector3(0.18, -0.12, -0.18)
+rotation = Vector3(-0.08, 0, 0)
+light_color = Color(1, 0.91, 0.72, 1)
+light_energy = 3.2
+spot_range = 18.0
+spot_angle = 32.0
+shadow_enabled = true
