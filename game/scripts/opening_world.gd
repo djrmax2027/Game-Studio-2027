@@ -81,14 +81,168 @@ func _build_campsite() -> void:
 	_add_box("DragMarkB", Vector3(6.0, 0.025, -7.2), Vector3(0.16, 0.035, 1.8), Color(0.035, 0.04, 0.03), false, Vector3(0, 0.55, 0))
 
 func _build_forest_edge() -> void:
-	for i in range(28):
-		var x := float((i * 17) % 31) - 15.0
-		var z := -13.0 - float((i * 11) % 24)
-		if absf(x) < 2.2 and z > -19.0:
+	# Layered procedural forest: irregular trunks, exposed roots, branches,
+	# overlapping crowns, rocks and low vegetation. Kept lightweight for Web/mobile.
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 80421
+	for i in range(42):
+		var x := float((i * 17) % 37) - 18.0 + rng.randf_range(-1.1, 1.1)
+		var z := -11.0 - float((i * 13) % 31) + rng.randf_range(-1.2, 1.2)
+		if absf(x) < 2.5 and z > -19.0:
 			continue
-		var trunk_height := 4.0 + float(i % 4) * 0.8
-		_add_cylinder("TreeTrunk_%d" % i, Vector3(x, trunk_height * 0.5, z), 0.22 + float(i % 3) * 0.07, trunk_height, Color(0.16, 0.115, 0.075), true)
-		_add_sphere("TreeCanopy_%d" % i, Vector3(x, trunk_height + 1.0, z), 1.4 + float(i % 3) * 0.3, Color(0.065, 0.14, 0.085), false)
+		var height := rng.randf_range(5.2, 8.6)
+		var radius := rng.randf_range(0.25, 0.43)
+		var bark := Color(0.105, 0.073, 0.049).lerp(Color(0.22, 0.15, 0.095), rng.randf() * 0.75)
+		_add_forest_trunk(i, Vector3(x, 0.0, z), height, radius, bark, rng)
+		_add_forest_crown(i, Vector3(x, height * 0.72, z), rng)
+		_add_forest_roots(i, Vector3(x, 0.0, z), radius, rng)
+
+	# Foreground and mid-ground vegetation break up the flat ground silhouette.
+	for i in range(115):
+		var x := rng.randf_range(-17.0, 17.0)
+		var z := rng.randf_range(-34.0, -5.0)
+		if absf(x) < 2.0 and z > -18.0:
+			continue
+		_add_undergrowth("Fern_%d" % i, Vector3(x, -0.02, z), rng)
+
+	for i in range(24):
+		var x := rng.randf_range(-15.0, 15.0)
+		var z := rng.randf_range(-31.0, -7.0)
+		if absf(x) < 2.0 and z > -18.0:
+			continue
+		_add_forest_rock("ForestRock_%d" % i, Vector3(x, 0.02, z), rng)
+
+
+func _add_forest_trunk(index: int, base: Vector3, height: float, radius: float, bark: Color, rng: RandomNumberGenerator) -> void:
+	var root := StaticBody3D.new()
+	root.name = "ForestTrunk_%d" % index
+	root.position = base + Vector3(0.0, height * 0.5, 0.0)
+	root.rotation.y = rng.randf_range(-0.12, 0.12)
+	add_child(root)
+	var trunk := MeshInstance3D.new()
+	var mesh := CylinderMesh.new()
+	mesh.top_radius = radius * rng.randf_range(0.48, 0.68)
+	mesh.bottom_radius = radius * 1.35
+	mesh.height = height
+	mesh.radial_segments = 9
+	trunk.mesh = mesh
+	var material := StandardMaterial3D.new()
+	material.albedo_color = bark
+	material.roughness = 1.0
+	material.metallic = 0.0
+	trunk.material_override = material
+	root.add_child(trunk)
+	var collision := CollisionShape3D.new()
+	var shape := CylinderShape3D.new()
+	shape.radius = radius
+	shape.height = height
+	collision.shape = shape
+	root.add_child(collision)
+
+	# Subtle bark ridges add variation without expensive textures.
+	for ridge in range(3):
+		var ridge_mesh := MeshInstance3D.new()
+		var ridge_shape := CylinderMesh.new()
+		ridge_shape.top_radius = radius * 0.12
+		ridge_shape.bottom_radius = radius * 0.16
+		ridge_shape.height = height * rng.randf_range(0.55, 0.82)
+		ridge_shape.radial_segments = 5
+		ridge_mesh.mesh = ridge_shape
+		ridge_mesh.position = Vector3(rng.randf_range(-radius * 0.55, radius * 0.55), rng.randf_range(-0.05, 0.08), rng.randf_range(-radius * 0.55, radius * 0.55))
+		var ridge_mat := StandardMaterial3D.new()
+		ridge_mat.albedo_color = bark.darkened(0.24)
+		ridge_mat.roughness = 1.0
+		ridge_mesh.material_override = ridge_mat
+		root.add_child(ridge_mesh)
+
+
+func _add_forest_crown(index: int, center: Vector3, rng: RandomNumberGenerator) -> void:
+	var greens := [
+		Color(0.035, 0.105, 0.055),
+		Color(0.055, 0.145, 0.072),
+		Color(0.075, 0.17, 0.085),
+		Color(0.045, 0.12, 0.065)
+	]
+	for cluster in range(7):
+		var crown := MeshInstance3D.new()
+		var mesh := SphereMesh.new()
+		var scale := rng.randf_range(1.15, 2.0)
+		mesh.radius = scale
+		mesh.height = scale * 1.65
+		mesh.radial_segments = 9
+		mesh.rings = 6
+		crown.mesh = mesh
+		crown.position = center + Vector3(rng.randf_range(-1.45, 1.45), rng.randf_range(-0.65, 1.15), rng.randf_range(-1.35, 1.35))
+		crown.scale = Vector3(rng.randf_range(0.85, 1.35), rng.randf_range(0.65, 1.0), rng.randf_range(0.85, 1.3))
+		var material := StandardMaterial3D.new()
+		material.albedo_color = greens[rng.randi_range(0, greens.size() - 1)]
+		material.roughness = 1.0
+		crown.material_override = material
+		crown.name = "Canopy_%d_%d" % [index, cluster]
+		add_child(crown)
+
+
+func _add_forest_roots(index: int, base: Vector3, radius: float, rng: RandomNumberGenerator) -> void:
+	for root_index in range(3):
+		var angle := TAU * float(root_index) / 3.0 + rng.randf_range(-0.25, 0.25)
+		var length := rng.randf_range(0.75, 1.35)
+		var root := MeshInstance3D.new()
+		var mesh := CylinderMesh.new()
+		mesh.top_radius = radius * 0.12
+		mesh.bottom_radius = radius * 0.48
+		mesh.height = length
+		mesh.radial_segments = 6
+		root.mesh = mesh
+		root.position = base + Vector3(cos(angle) * length * 0.42, 0.09, sin(angle) * length * 0.42)
+		root.rotation = Vector3(0.0, -angle, deg_to_rad(66.0))
+		var material := StandardMaterial3D.new()
+		material.albedo_color = Color(0.12, 0.075, 0.045)
+		material.roughness = 1.0
+		root.material_override = material
+		root.name = "ExposedRoot_%d_%d" % [index, root_index]
+		add_child(root)
+
+
+func _add_undergrowth(node_name: String, position: Vector3, rng: RandomNumberGenerator) -> void:
+	var clump := Node3D.new()
+	clump.name = node_name
+	clump.position = position
+	add_child(clump)
+	var leaf_colors := [Color(0.035, 0.105, 0.045), Color(0.06, 0.16, 0.065), Color(0.11, 0.19, 0.075)]
+	for leaf in range(5):
+		var blade := MeshInstance3D.new()
+		var mesh := ConeMesh.new()
+		mesh.bottom_radius = rng.randf_range(0.09, 0.17)
+		mesh.top_radius = 0.008
+		mesh.height = rng.randf_range(0.28, 0.72)
+		mesh.radial_segments = 5
+		blade.mesh = mesh
+		blade.position = Vector3(rng.randf_range(-0.22, 0.22), mesh.height * 0.42, rng.randf_range(-0.22, 0.22))
+		blade.rotation = Vector3(rng.randf_range(-0.32, 0.32), rng.randf_range(0.0, TAU), rng.randf_range(-0.38, 0.38))
+		var material := StandardMaterial3D.new()
+		material.albedo_color = leaf_colors[rng.randi_range(0, leaf_colors.size() - 1)]
+		material.roughness = 1.0
+		blade.material_override = material
+		clump.add_child(blade)
+
+
+func _add_forest_rock(node_name: String, position: Vector3, rng: RandomNumberGenerator) -> void:
+	var rock := MeshInstance3D.new()
+	var mesh := SphereMesh.new()
+	mesh.radius = rng.randf_range(0.22, 0.48)
+	mesh.height = mesh.radius * 1.15
+	mesh.radial_segments = 7
+	mesh.rings = 4
+	rock.mesh = mesh
+	rock.position = position
+	rock.scale = Vector3(rng.randf_range(1.0, 1.7), rng.randf_range(0.45, 0.8), rng.randf_range(0.9, 1.5))
+	rock.rotation.y = rng.randf_range(0.0, TAU)
+	var material := StandardMaterial3D.new()
+	material.albedo_color = Color(0.105, 0.105, 0.095).lerp(Color(0.19, 0.18, 0.15), rng.randf())
+	material.roughness = 1.0
+	rock.material_override = material
+	rock.name = node_name
+	add_child(rock)
 
 func _build_ui() -> void:
 	var layer := CanvasLayer.new()
