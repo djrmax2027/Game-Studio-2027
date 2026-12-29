@@ -33,20 +33,19 @@ func _input(event: InputEvent) -> void:
 
 func _touch_action_at(position: Vector2) -> String:
 	var viewport_size := get_viewport().get_visible_rect().size
-	var scale_x := viewport_size.x / 390.0
-	var scale_y := viewport_size.y / 844.0
 	var zones := [
-		{"action":"move_forward", "center":Vector2(112, 0.77 * 844), "size":Vector2(74, 74)},
-		{"action":"move_back", "center":Vector2(112, 0.91 * 844), "size":Vector2(74, 74)},
-		{"action":"move_left", "center":Vector2(42, 0.84 * 844), "size":Vector2(74, 74)},
-		{"action":"move_right", "center":Vector2(182, 0.84 * 844), "size":Vector2(74, 74)},
-		{"action":"sprint", "center":Vector2(70, 0.68 * 844), "size":Vector2(116, 58)},
-		{"action":"toggle_flashlight", "center":Vector2(330, 0.79 * 844), "size":Vector2(92, 70)},
-		{"action":"interact", "center":Vector2(320, 0.91 * 844), "size":Vector2(126, 66)}
+		{"action":"move_forward", "x":112.0, "y":0.77, "size":Vector2(74, 74), "right":false},
+		{"action":"move_back", "x":112.0, "y":0.91, "size":Vector2(74, 74), "right":false},
+		{"action":"move_left", "x":42.0, "y":0.84, "size":Vector2(74, 74), "right":false},
+		{"action":"move_right", "x":182.0, "y":0.84, "size":Vector2(74, 74), "right":false},
+		{"action":"sprint", "x":70.0, "y":0.68, "size":Vector2(116, 58), "right":false},
+		{"action":"toggle_flashlight", "x":60.0, "y":0.79, "size":Vector2(90, 70), "right":true},
+		{"action":"interact", "x":70.0, "y":0.91, "size":Vector2(126, 66), "right":true}
 	]
 	for zone in zones:
-		var center: Vector2 = Vector2(zone.center.x * scale_x, zone.center.y * scale_y)
-		var size: Vector2 = Vector2(zone.size.x * scale_x, zone.size.y * scale_y)
+		var center_x: float = viewport_size.x - zone.x if zone.right else zone.x
+		var center := Vector2(center_x, zone.y * viewport_size.y)
+		var size: Vector2 = zone.size
 		if Rect2(center - size * 0.5, size).has_point(position):
 			return zone.action
 	return ""
