@@ -43,7 +43,7 @@ func _rotate_camera(relative_motion: Vector2, sensitivity: float) -> void:
 	camera.rotation.x = camera_pitch
 
 func _is_touch_device() -> bool:
-	return OS.has_feature("web") or DisplayServer.is_touchscreen_available()
+	return OS.has_feature("android") or OS.has_feature("ios") or DisplayServer.is_touchscreen_available()
 
 func _process(_delta: float) -> void:
 	if Input.is_action_just_pressed("toggle_flashlight"):
