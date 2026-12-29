@@ -211,7 +211,7 @@ func _add_undergrowth(node_name: String, position: Vector3, rng: RandomNumberGen
 	var leaf_colors := [Color(0.035, 0.105, 0.045), Color(0.06, 0.16, 0.065), Color(0.11, 0.19, 0.075)]
 	for leaf in range(5):
 		var blade := MeshInstance3D.new()
-		var mesh := ConeMesh.new()
+		var mesh := CylinderMesh.new()
 		mesh.bottom_radius = rng.randf_range(0.09, 0.17)
 		mesh.top_radius = 0.008
 		mesh.height = rng.randf_range(0.28, 0.72)
