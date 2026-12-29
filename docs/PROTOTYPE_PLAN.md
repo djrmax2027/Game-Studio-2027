@@ -18,7 +18,7 @@
 Toda decisão técnica e de design deve partir de um celular com tela sensível ao toque. A interface, controles, legibilidade, orientação, desempenho, áudio e tamanho dos recursos precisam funcionar em uma variedade de aparelhos Android e iPhone.
 
 A experiência principal será em **modo paisagem**, com controles de primeira pessoa:
-- Analógico virtual à esquerda para caminhar.
+- Direcional virtual à esquerda para caminhar (analógico poderá ser adicionado após validar a ergonomia).
 - Área de arraste à direita para olhar ao redor.
 - Botões táteis grandes para correr, lanterna e interação.
 - Elementos de interface posicionados dentro das áreas seguras da tela.
@@ -95,6 +95,7 @@ O amuleto ajudou o menino a sobreviver àquele ataque específico. Não lhe dá 
 ## Critérios de aceite mobile
 
 - Interface e controles funcionam em telas de diferentes tamanhos e proporções.
+- Direcional virtual, corrida, lanterna e interação respondem ao toque simultâneo; arraste em área livre para olhar.
 - Jogador consegue andar, olhar, correr, acionar lanterna e interagir usando somente toque.
 - Texto e botões permanecem legíveis e respeitam áreas seguras.
 - A cena abre e mantém desempenho estável em aparelhos Android e iPhone de teste.
