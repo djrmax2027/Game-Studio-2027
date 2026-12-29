@@ -1,40 +1,82 @@
-# O Último Acampamento — Projeto Godot
+# O Último Acampamento — Godot Mobile
 
-Este diretório contém a primeira cena de abertura em blockout (geometria provisória) do protótipo.
+Projeto 3D de terror e sobrevivência feito no Godot 4.4.1. O desenvolvimento atual é **mobile-first e destinado a Android e iOS**. A versão Web publicada serve para testes rápidos no navegador do celular.
 
-## Abrir no computador
-1. Instale/abra Godot 4.4.x.
-2. Baixe ou clone o repositório.
-3. No Godot, escolha **Importar** e selecione `game/project.godot`.
-4. Abra o projeto e pressione F6/F5 ou o botão Executar Projeto.
+> Não preparar build para PC/Steam nesta fase. Não desenhar a interface pensando em teclado e mouse como plataforma principal.
 
-## Controles no computador
-- **WASD / setas:** movimentar.
-- **Mouse:** olhar ao redor.
-- **Shift:** correr.
-- **F:** ligar/desligar lanterna.
-- **E:** examinar a pulseira/objeto pessoal no acampamento quando estiver olhando diretamente para ele.
-- **Esc:** liberar o mouse; clique para capturá-lo novamente.
+## Plataformas e entregas
 
-## Controles no iPhone (versão Web)
-- **Direcional à esquerda:** movimentar.
-- **Correr:** manter pressionado para correr.
-- **Luz:** ligar/desligar lanterna.
-- **Arrastar o lado direito da tela:** olhar ao redor.
-- **Olhar/Examinar:** acionar a interação quando estiver diante do objeto.
+1. **Web mobile (teste):** já exportada e publicada no GitHub Pages.
+2. **Android nativo:** próxima plataforma a preparar; primeiro APK de teste, depois AAB quando o jogo estiver pronto para distribuição.
+3. **iOS nativo:** exportar o projeto Godot para Xcode e gerar/assinar o aplicativo em ambiente macOS com Xcode. A exportação iOS não é concluída apenas pelo navegador ou pelo iPhone.
 
-## O que já foi construído
-- Cena inicial com o jogador começando dentro de uma barraca.
-- Controlador em primeira pessoa anexado ao jogador.
-- Estrutura provisória da barraca e abertura de saída.
-- Acampamento noturno com fogueira apagada, barraca danificada, mochila, roupas e marcas no chão.
-- Pequena borda de floresta com troncos e copas.
+## Regras mobile
+
+- Primeira pessoa com controles totalmente por toque.
+- Analógico virtual no lado esquerdo para movimentação.
+- Arrastar no lado direito para controlar a câmera.
+- Botões grandes e espaçados para correr, lanterna e interagir.
+- Interface adaptável a retrato/paisagem; o jogo deve priorizar **paisagem (16:9 ou proporções próximas)** para a experiência 3D.
+- Respeitar recortes de tela, notch/Dynamic Island, áreas seguras e diferentes densidades.
+- Evitar texto pequeno; legendas e mensagens precisam ser legíveis em tela de celular.
+- Preferir iluminação, sombras, partículas e efeitos moderados; controlar quantidade de objetos e luzes dinâmicas.
+- Testar aquecimento, consumo de bateria, memória e estabilidade em aparelhos reais.
+- Manter o renderizador Compatibility e recursos gráficos compatíveis com celulares.
+
+## Testar a versão Web
+
+Abra no navegador do celular:
+https://djrmax2027.github.io/Game-Studio-2027/
+
+Controles atuais da versão Web:
+- Direcional virtual à esquerda: movimentar.
+- Correr: manter pressionado.
+- Luz: ligar/desligar lanterna.
+- Arrastar o lado direito: olhar ao redor.
+- Olhar/Examinar: interagir com o objeto quando estiver diante dele.
+
+## Exportação nativa — preparação
+
+### Android
+- Instalar templates de exportação da mesma versão do Godot.
+- Configurar Android SDK, platform-tools, build-tools e JDK compatíveis com a versão do Godot.
+- Criar preset Android no projeto.
+- Configurar identificador único do pacote, orientação paisagem, ícone e permissões mínimas.
+- Gerar primeiro um APK de desenvolvimento e testar em aparelho Android real.
+- Configurar assinatura de release e AAB apenas na etapa de distribuição.
+
+### iOS
+- Criar preset iOS no Godot e definir Bundle Identifier.
+- Exportar o projeto para um projeto Xcode.
+- Usar macOS com Xcode para compilar, assinar e instalar em iPhone.
+- Configurar certificados, provisioning profile e conta Apple Developer quando for distribuir por TestFlight/App Store.
+- Não prometer instalação nativa direta no iPhone a partir do GitHub Pages: a versão Web é diferente de um aplicativo iOS assinado.
+
+## O que já existe no protótipo
+
+- Cena inicial com o jogador dentro de uma barraca.
+- Controlador em primeira pessoa.
+- Acampamento noturno provisório com barraca danificada, mochila, roupas, fogueira apagada e marcas no chão.
+- Borda de floresta.
 - Mensagens de abertura, objetivo inicial e gatilho ao sair da barraca.
-- Objeto pessoal do amigo para investigar com E.
-- Lanterna e controles de toque para a versão Web.
+- Objeto pessoal do amigo para investigar.
+- Lanterna e controles de toque na versão Web.
 
-## Limites desta versão
-É um **blockout jogável em desenvolvimento**, não uma versão final. Ainda faltam o modelo final do protagonista, animações, áudio, assets de qualidade, sistema completo de interação, bateria, inventário, casa abandonada, Curupira com IA e sequência narrativa completa. O amuleto continua sendo um objeto familiar de proteção: ajuda o menino naquela noite, mas não o torna invencível.
+## Próximas prioridades
+
+1. Consolidar a interface e os controles de toque para diferentes tamanhos de celular.
+2. Criar preset Android e gerar APK de teste.
+3. Medir desempenho e corrigir problemas em aparelho real.
+4. Otimizar gráficos, áudio, memória e carregamento para celulares.
+5. Preparar exportação iOS via Xcode/macOS.
+6. Continuar a narrativa e ampliar o cenário sem perder desempenho mobile.
+
+## Limites e regra narrativa
+
+O projeto ainda é um blockout em desenvolvimento. Faltam modelos finais, animações, áudio completo, interações, casa abandonada, IA do Curupira e sequência narrativa completa.
+
+O amuleto é um objeto familiar de proteção transmitido por gerações. Ele ajudou o menino naquela noite específica, mas não lhe dá poderes nem o torna invencível.
 
 ## Validação
-A execução nº 5 do GitHub Actions confirmou que o Godot exportou o projeto para HTML5 e enviou o artefato. A publicação foi bloqueada apenas porque o GitHub Pages ainda não estava habilitado nas configurações do repositório. A execução no Safari e no editor Godot ainda precisa de teste real.
+
+A exportação Web foi validada no GitHub Actions e a versão publicada foi aberta e testada pelo usuário no iPhone. Android nativo e iOS nativo ainda precisam de builds e testes próprios; não marcar essas plataformas como concluídas antes da validação em aparelhos reais.
