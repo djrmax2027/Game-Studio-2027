@@ -6,6 +6,50 @@ var message_label: Label
 var objective_label: Label
 var hint_label: Label
 var opening_trigger: Area3D
+var active_touch_actions: Dictionary = {}
+
+
+func _input(event: InputEvent) -> void:
+	# Read raw multi-touch events; do not depend on mobile mouse emulation.
+	if event is InputEventScreenTouch:
+		if event.pressed:
+			var action := _touch_action_at(event.position)
+			if action != "":
+				active_touch_actions[event.index] = action
+				if action == "toggle_flashlight":
+					_toggle_flashlight()
+				elif action == "interact":
+					_try_interact()
+				else:
+					Input.action_press(action)
+				get_viewport().set_input_as_handled()
+		else:
+			if active_touch_actions.has(event.index):
+				var action: String = active_touch_actions[event.index]
+				active_touch_actions.erase(event.index)
+				if action != "toggle_flashlight" and action != "interact":
+					Input.action_release(action)
+				get_viewport().set_input_as_handled()
+
+func _touch_action_at(position: Vector2) -> String:
+	var viewport_size := get_viewport().get_visible_rect().size
+	var scale_x := viewport_size.x / 390.0
+	var scale_y := viewport_size.y / 844.0
+	var zones := [
+		{"action":"move_forward", "center":Vector2(112, 0.77 * 844), "size":Vector2(74, 74)},
+		{"action":"move_back", "center":Vector2(112, 0.91 * 844), "size":Vector2(74, 74)},
+		{"action":"move_left", "center":Vector2(42, 0.84 * 844), "size":Vector2(74, 74)},
+		{"action":"move_right", "center":Vector2(182, 0.84 * 844), "size":Vector2(74, 74)},
+		{"action":"sprint", "center":Vector2(70, 0.68 * 844), "size":Vector2(116, 58)},
+		{"action":"toggle_flashlight", "center":Vector2(330, 0.79 * 844), "size":Vector2(92, 70)},
+		{"action":"interact", "center":Vector2(320, 0.91 * 844), "size":Vector2(126, 66)}
+	]
+	for zone in zones:
+		var center: Vector2 = Vector2(zone.center.x * scale_x, zone.center.y * scale_y)
+		var size: Vector2 = Vector2(zone.size.x * scale_x, zone.size.y * scale_y)
+		if Rect2(center - size * 0.5, size).has_point(position):
+			return zone.action
+	return ""
 
 func _ready() -> void:
 	_build_environment()
@@ -176,8 +220,7 @@ func _add_touch_button(parent: Control, caption: String, action: String, right_s
 	button.add_theme_stylebox_override("pressed", _touch_button_style(Color(0.22, 0.29, 0.19, 0.94)))
 	button.add_theme_stylebox_override("hover", _touch_button_style(Color(0.10, 0.15, 0.11, 0.9)))
 	button.focus_mode = Control.FOCUS_NONE
-	button.button_down.connect(_press_touch_action.bind(action))
-	button.button_up.connect(_release_touch_action.bind(action))
+	button.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	parent.add_child(button)
 
 func _touch_button_style(fill: Color) -> StyleBoxFlat:
@@ -191,12 +234,6 @@ func _touch_button_style(fill: Color) -> StyleBoxFlat:
 	style.content_margin_top = 6
 	style.content_margin_bottom = 6
 	return style
-
-func _press_touch_action(action: String) -> void:
-	Input.action_press(action)
-
-func _release_touch_action(action: String) -> void:
-	Input.action_release(action)
 
 func _toggle_flashlight() -> void:
 	var player := get_node_or_null("Player")
