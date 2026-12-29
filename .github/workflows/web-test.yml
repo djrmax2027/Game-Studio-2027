@@ -53,11 +53,13 @@ jobs:
           grep -q 'res://scripts/player_controller.gd' game/scenes/camp_opening.tscn
           grep -q 'name="Web"' game/export_presets.cfg
 
+      - name: Import and validate Godot project
+        run: godot --headless --path game --editor --quit
+
       - name: Export Godot project to HTML5
         run: |
           set -eu
           mkdir -p game/build/web
-          godot --headless --path game --editor --quit
           godot --headless --path game --export-release "Web" build/web/index.html
           test -s game/build/web/index.html
           find game/build/web -maxdepth 1 -type f -printf '%f %s bytes\n' | sort
