@@ -1,4 +1,4 @@
-name: Restore and publish known-good step 9
+name: Build and publish lighting improvement pass 1
 
 on:
   workflow_dispatch:
@@ -21,10 +21,10 @@ jobs:
     container:
       image: barichello/godot-ci:4.4.1
     steps:
-      - name: Checkout exact step 9 game snapshot
+      - name: Checkout tested lighting improvement branch
         uses: actions/checkout@v4
         with:
-          ref: restore/step-9-known-good
+          ref: feature/lighting-flashlight-pass1
 
       - name: Install matching Godot Web export templates
         run: |
