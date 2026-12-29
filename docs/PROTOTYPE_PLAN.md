@@ -1,79 +1,119 @@
-# Plano Consolidado do Protótipo — O Último Acampamento
+# Plano Consolidado — O Último Acampamento (Mobile)
 
-## Identidade do projeto
-- **Estúdio/projeto:** Game Studio 1
+## Identidade e plataforma
+
+- **Projeto:** Game Studio 1
 - **Jogo:** O Último Acampamento
 - **Gênero:** terror e sobrevivência com investigação.
 - **Perspectiva:** 3D em primeira pessoa, single-player.
-- **Engine:** Godot 4.x, renderizador Compatibility.
-- **Plataforma do protótipo:** Windows 64-bit.
-- **Duração pretendida:** 10–15 minutos.
-- **Estado:** planejamento consolidado; projeto inicial de Godot criado, ainda precisa ser aberto e testado no editor.
+- **Engine:** Godot 4.4.1.
+- **Renderizador:** Compatibility.
+- **Plataformas-alvo atuais:** Android e iOS.
+- **Plataforma auxiliar de teste:** Web mobile via GitHub Pages.
+- **Fora do foco nesta fase:** PC e Steam. Não criar nem otimizar builds de computador agora.
+- **Duração pretendida do primeiro protótipo:** 10–15 minutos.
+
+## Diretriz mobile-first
+
+Toda decisão técnica e de design deve partir de um celular com tela sensível ao toque. A interface, controles, legibilidade, orientação, desempenho, áudio e tamanho dos recursos precisam funcionar em uma variedade de aparelhos Android e iPhone.
+
+A experiência principal será em **modo paisagem**, com controles de primeira pessoa:
+- Analógico virtual à esquerda para caminhar.
+- Área de arraste à direita para olhar ao redor.
+- Botões táteis grandes para correr, lanterna e interação.
+- Elementos de interface posicionados dentro das áreas seguras da tela.
+- Opções para sensibilidade da câmera, volume e qualidade gráfica, conforme a necessidade dos testes.
+
+A versão Web publicada é uma forma de testar rapidamente a experiência pelo navegador. Ela não substitui os aplicativos nativos Android e iOS.
+
+## Entregas por plataforma
+
+### Android
+1. Criar e revisar o preset Android no Godot.
+2. Preparar SDK, platform-tools, build-tools e JDK compatíveis.
+3. Definir identificador do pacote, orientação, ícone e permissões mínimas.
+4. Gerar APK de desenvolvimento.
+5. Instalar e testar em aparelho Android real.
+6. Corrigir desempenho, toque, áudio, resolução e ciclo de vida do aplicativo.
+7. Preparar assinatura de release e AAB quando chegar a etapa de distribuição.
+
+### iOS
+1. Criar e revisar o preset iOS no Godot.
+2. Definir Bundle Identifier e configurações de exportação.
+3. Exportar o projeto para Xcode.
+4. Compilar, assinar e testar em iPhone usando macOS e Xcode.
+5. Preparar certificados, provisioning profile e distribuição por TestFlight/App Store quando necessário.
+
+A geração final de um aplicativo iOS assinado exige o fluxo de ferramentas da Apple em macOS/Xcode. A publicação Web no Safari não equivale a um aplicativo iOS instalado.
 
 ## Premissa oficial
-Um menino participa de um acampamento em uma região isolada da mata brasileira. Ele adormece dentro da própria barraca e acorda durante a madrugada depois de ouvir um ruído. Ao sair, percebe que todos desapareceram. O acampamento está destruído, com barracas danificadas, roupas e mochilas espalhadas, marcas de luta e rastros pelo chão.
 
-Durante a busca, ele encontra um amigo caído e o reconhece por um objeto pessoal compartilhado. A cena é triste e perturbadora, sem violência gráfica. Sem saber o que aconteceu, o menino segue pistas pela mata e acaba encontrando uma casa de madeira abandonada, onde procura abrigo e suprimentos.
+Um menino participa de um acampamento em uma região isolada da mata brasileira. Ele adormece dentro da própria barraca e acorda durante a madrugada depois de ouvir um ruído. Ao sair, percebe que todos desapareceram. O acampamento está destruído, com barracas danificadas, roupas e mochilas espalhadas e rastros pelo chão.
+
+Durante a busca, encontra uma pista pessoal que o faz reconhecer um amigo. Sem saber o que aconteceu, segue sinais pela mata e encontra uma casa de madeira abandonada, onde procura abrigo e suprimentos.
 
 ### O amuleto — regra narrativa definitiva
-O menino usa um colar com um amuleto de proteção que foi guardado e transmitido na família por muitas gerações, de pai para filho, desde os tempos dos tataravós. A família preservou o objeto por causa das lendas e histórias sobre os perigos daquela região, contadas pelos tataravós, bisavós e avós.
 
-O amuleto não dá poderes ao menino, não o torna especial ou imbatível e não cria uma linhagem sobrenatural. Naquela noite específica, ele o ajudou a sobreviver ao ataque. A proteção foi circunstancial e limitada: o menino continua vulnerável e precisa correr, esconder-se, investigar e tomar decisões. A história não deve transformar o colar em escudo permanente, arma ou detector de criaturas. O modo exato como ajudou pode continuar misterioso.
+O menino usa um colar com um amuleto de proteção transmitido na família por muitas gerações. A família preservou o objeto por causa das lendas e histórias sobre os perigos daquela região, contadas pelos tataravós, bisavós e avós.
 
-## Experiência que queremos entregar
-O jogador deve sentir que acordou no meio de uma tragédia e precisa entender o que aconteceu. O medo vem da exploração, do silêncio, dos sons da mata, das pistas incompletas e da ameaça que pode estar próxima. O protagonista não é um herói de ação: ele sobrevive evitando o perigo.
+O amuleto ajudou o menino a sobreviver àquele ataque específico. Não lhe dá poderes, não o torna especial ou invencível, não é arma, detector ou escudo permanente. Ele continua vulnerável e precisa correr, esconder-se, investigar e tomar decisões. O modo exato como o amuleto ajudou pode permanecer misterioso.
 
 ## Fluxo do protótipo (10–15 minutos)
-1. **Despertar:** começar dentro da barraca; ruído distante, despertar e controle do personagem.
-2. **Acampamento vazio:** sair, perceber a ausência dos amigos, encontrar barracas danificadas, roupas, mochilas e fogueira apagada.
-3. **Pista emocional:** investigar o amigo reconhecido por pulseira, chaveiro ou outro objeto compartilhado; sem gore.
-4. **Primeiros rastros:** encontrar marcas no barro e sinais de que algo entrou na floresta.
-5. **Mata fechada:** seguir uma trilha curta com neblina, sons ambientes e pegadas invertidas.
-6. **Casa abandonada:** entrar em uma construção pequena de dois ou três cômodos.
-7. **Busca por recursos:** encontrar pilhas, um mapa rasgado, uma chave e anotações antigas.
-8. **Ameaça:** ouvir e avistar o Curupira; sobreviver a uma perseguição curta usando um esconderijo e quebrando a linha de visão.
-9. **Saída:** abrir a passagem bloqueada e alcançar a trilha final; uma última pista mantém o mistério.
+
+1. Despertar dentro da barraca.
+2. Sair e descobrir o acampamento vazio.
+3. Encontrar a pista emocional do amigo, sem violência gráfica.
+4. Seguir rastros até a mata.
+5. Explorar uma trilha curta com sons e pegadas invertidas.
+6. Encontrar uma casa de madeira abandonada.
+7. Buscar recursos simples: pilhas, mapa rasgado, chave e anotações.
+8. Avistar o Curupira e sobreviver a uma perseguição curta usando esconderijo e linha de visão.
+9. Alcançar a trilha final e descobrir uma pista que mantém o mistério.
 
 ## Sistemas mínimos
-- Controle em primeira pessoa: WASD, mouse, corrida e agachar (agachar pode entrar após o movimento básico).
-- Lanterna alternável e, numa etapa posterior, bateria limitada e pilhas coletáveis.
-- Interação contextual com objetos, bilhetes, portas e itens.
-- Inventário muito simples, apenas para itens-chave.
+
+- Movimento e câmera em primeira pessoa controlados por toque.
+- Corrida com botão tátil.
+- Lanterna com botão tátil; bateria limitada poderá entrar depois.
+- Interação contextual por botão tátil.
+- Inventário simples apenas para itens-chave.
 - Esconderijo e perseguição curta.
 - Um único inimigo funcional no primeiro protótipo: Curupira.
-- Amuleto presente visualmente no personagem e na narrativa; não implementar poderes ou botão mágico nesta primeira versão.
 - Sem combate, armas, crafting, fome, sede, multiplayer ou mundo aberto.
 
-## Direção de arte e áudio
-- Mata brasileira densa, úmida e escura; barro, folhas, cipós, árvores e neblina moderada.
-- Acampamento verossímil, com barracas, mochilas, roupas, utensílios e fogueira apagada.
-- Paleta fria e sombras profundas; a lanterna cria o principal foco de luz quente.
-- Sons ambientes em camadas: insetos, sapos, vento, água, galhos e assobios distantes.
-- Música mínima; silêncio e áudio espacial devem sustentar a tensão.
-- Violência sugerida por cenário e objetos, sem gore explícito.
+## Direção visual, áudio e desempenho mobile
 
-## Escopo técnico e produção
-- Manter uma única área pequena e otimizada.
-- Construir primeiro blocos simples (blockout), sem depender de assets finais.
-- Usar somente assets próprios ou com licença compatível; registrar créditos.
-- Validar controles, colisões, iluminação e desempenho no computador-alvo antes de ampliar o cenário.
-- Não considerar o protótipo testado até abrir o projeto no Godot, executar a cena e verificar controles e erros.
+- Mata brasileira densa, úmida e escura, com geometria e materiais econômicos.
+- Iluminação e sombras com custo controlado; limitar luzes dinâmicas e efeitos caros.
+- Texturas dimensionadas para memória móvel e compressão adequada.
+- Reduzir partículas, transparências, pós-processamento e quantidade de objetos visíveis quando necessário.
+- Carregar a área por partes e evitar cenas excessivamente grandes.
+- Áudio ambiente espacial para vento, insetos, sapos, água, galhos e assobios distantes, com compressão e tamanhos apropriados.
+- Priorizar estabilidade, boa resposta dos controles, bateria e temperatura do aparelho antes de aumentar fidelidade gráfica.
+- Oferecer configurações de qualidade caso a diversidade de aparelhos exija.
 
-## Critérios de aceite
-- O projeto abre no Godot 4.x sem erros de importação ou sintaxe.
-- O jogador consegue andar, olhar ao redor, correr e alternar a lanterna.
-- A sequência pode ser percorrida do interior da barraca até o acampamento, mata, casa e trilha final.
-- As pistas comunicam que houve um ataque e que o amigo é reconhecido pelo objeto pessoal.
-- O encontro com o Curupira pode ser vencido fugindo ou escondendo-se, sem combate.
-- O protótipo dura aproximadamente 10–15 minutos e termina com uma pista/mistério em aberto.
+## Critérios de aceite mobile
 
-## Fora do escopo
-Mundo aberto, multiplayer, combate complexo, quatro criaturas com IA completa, crafting, fome/sede, clima dinâmico avançado, dublagem completa e acabamento visual final.
+- Interface e controles funcionam em telas de diferentes tamanhos e proporções.
+- Jogador consegue andar, olhar, correr, acionar lanterna e interagir usando somente toque.
+- Texto e botões permanecem legíveis e respeitam áreas seguras.
+- A cena abre e mantém desempenho estável em aparelhos Android e iPhone de teste.
+- Áudio, foco, pausa e retorno do aplicativo funcionam corretamente.
+- Exportação Android (APK) é instalada e testada em aparelho real.
+- Exportação iOS é compilada e testada em iPhone pelo fluxo Xcode.
+- A sequência do protótipo pode ser percorrida sem bloqueios ou travamentos.
 
-## Decisões ainda abertas
+## Fora do escopo nesta fase
+
+- Build, otimização e distribuição para PC/Steam.
+- Mundo aberto, multiplayer, combate complexo, quatro criaturas com IA completa, crafting, fome/sede, clima dinâmico avançado e dublagem completa.
+- Recursos gráficos que comprometam estabilidade em celulares.
+
+## Decisões narrativas ainda abertas
+
 - Nome do protagonista e dos amigos.
-- Qual objeto identifica o amigo.
+- Objeto pessoal que identifica o amigo.
 - Nome e região fictícia da mata.
-- Aparência material do amuleto (sem alterar sua função de proteção familiar).
+- Aparência material do amuleto, sem alterar sua função de proteção familiar.
 - O que o grupo encontrou antes de dormir.
-- Como encenar a proteção do amuleto sem explicar demais nem torná-lo infalível.
+- Como encenar a proteção do amuleto sem torná-lo infalível.
