@@ -112,6 +112,23 @@ func _build_forest_edge() -> void:
 			continue
 		_add_undergrowth("Fern_%d" % i, Vector3(x, -0.02, z), rng)
 
+	_add_polyhaven_stumps(rng)
+
+
+func _add_polyhaven_stumps(rng: RandomNumberGenerator) -> void:
+	# One optimized scanned asset, instanced sparingly to keep mobile draw cost controlled.
+	var stump_scene := load("res://assets/polyhaven/models/forest_stump/forest_stump.gltf") as PackedScene
+	if stump_scene == null:
+		return
+	for i in range(5):
+		var stump := stump_scene.instantiate() as Node3D
+		stump.name = "ScannedForestStump_%02d" % i
+		stump.position = Vector3(rng.randf_range(-15.0, 15.0), 0.0, rng.randf_range(-30.0, -9.0))
+		stump.rotation.y = rng.randf_range(0.0, TAU)
+		var size := rng.randf_range(0.72, 1.05)
+		stump.scale = Vector3.ONE * size
+		add_child(stump)
+
 	for i in range(24):
 		var x := rng.randf_range(-15.0, 15.0)
 		var z := rng.randf_range(-31.0, -7.0)
