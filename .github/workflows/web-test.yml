@@ -1,13 +1,13 @@
 name: Build and publish iPhone web test
 
 on:
-  push:
-    branches:
-      - feature/game-studio-1-horror-godot
-    paths:
-      - "game/**"
-      - ".github/workflows/web-test.yml"
   workflow_dispatch:
+    inputs:
+      source_branch:
+        description: Branch containing the Godot prototype
+        required: true
+        default: feature/game-studio-1-horror-godot
+        type: string
 
 permissions:
   contents: read
@@ -24,13 +24,43 @@ jobs:
     container:
       image: barichello/godot-ci:4.4.1
     steps:
-      - name: Checkout
+      - name: Checkout prototype branch
         uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.source_branch }}
+
+      - name: Install matching Godot Web export templates
+        run: |
+          set -eu
+          GODOT_VERSION="4.4.1"
+          TEMPLATE_DIR="$HOME/.local/share/godot/export_templates/${GODOT_VERSION}.stable"
+          TMP_DIR="$(mktemp -d)"
+          mkdir -p "$TEMPLATE_DIR"
+          wget -q "https://github.com/godotengine/godot/releases/download/${GODOT_VERSION}-stable/Godot_v${GODOT_VERSION}-stable_export_templates.tpz" -O "$TMP_DIR/templates.tpz"
+          unzip -q "$TMP_DIR/templates.tpz" -d "$TMP_DIR/unpacked"
+          find "$TMP_DIR/unpacked" -type f -exec cp {} "$TEMPLATE_DIR/" \\;
+          test -f "$TEMPLATE_DIR/web_nothreads_debug.zip"
+          test -f "$TEMPLATE_DIR/web_nothreads_release.zip"
+
+      - name: Validate project files before export
+        run: |
+          set -eu
+          test -s game/project.godot
+          test -s game/export_presets.cfg
+          test -s game/scenes/camp_opening.tscn
+          test -s game/scripts/opening_world.gd
+          test -s game/scripts/player_controller.gd
+          grep -q 'res://scripts/player_controller.gd' game/scenes/camp_opening.tscn
+          grep -q 'name="Web"' game/export_presets.cfg
 
       - name: Export Godot project to HTML5
         run: |
+          set -eu
           mkdir -p game/build/web
+          godot --headless --path game --editor --quit
           godot --headless --path game --export-release "Web" build/web/index.html
+          test -s game/build/web/index.html
+          find game/build/web -maxdepth 1 -type f -printf '%f %s bytes\\n' | sort
 
       - name: Upload web build
         uses: actions/upload-pages-artifact@v3
@@ -44,8 +74,6 @@ jobs:
     runs-on: ubuntu-latest
     needs: build
     steps:
-      - name: Configure Pages
-        uses: actions/configure-pages@v5
       - name: Deploy to GitHub Pages
         id: deployment
         uses: actions/deploy-pages@v4
