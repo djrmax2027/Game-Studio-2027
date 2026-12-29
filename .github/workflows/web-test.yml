@@ -1,4 +1,4 @@
-name: Build and publish iPhone web test
+name: Build and publish PC browser prototype
 
 on:
   workflow_dispatch:
@@ -24,7 +24,7 @@ jobs:
       - name: Checkout game prototype
         uses: actions/checkout@v4
         with:
-          ref: feature/game-studio-1-horror-godot
+          ref: feature/pc-browser-stable
 
       - name: Install matching Godot Web export templates
         run: |
@@ -60,6 +60,19 @@ jobs:
           cat /tmp/godot-import.log
           if grep -E 'SCRIPT ERROR:|Parse Error:|Failed to load script' /tmp/godot-import.log; then
             echo "Godot reported script errors; refusing to publish."
+            exit 1
+          fi
+
+      - name: Run opening scene smoke test
+        run: |
+          set -eu
+          godot --headless --path game --quit-after 5 > /tmp/godot-runtime.log 2>&1 || {
+            cat /tmp/godot-runtime.log
+            exit 1
+          }
+          cat /tmp/godot-runtime.log
+          if grep -E 'SCRIPT ERROR:|Parse Error:|Failed to load script|ERROR:' /tmp/godot-runtime.log; then
+            echo "Godot reported runtime errors; refusing to publish."
             exit 1
           fi
 
