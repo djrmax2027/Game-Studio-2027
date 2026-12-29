@@ -71,7 +71,7 @@ func _build_campsite() -> void:
 	for i in range(7):
 		var angle := TAU * float(i) / 7.0
 		_add_box("Firewood_%d" % i, Vector3(cos(angle) * 0.8, 0.14, -8.0 + sin(angle) * 0.8), Vector3(0.65, 0.12, 0.13), Color(0.16, 0.09, 0.055), false, Vector3(0, angle, 0))
-	_add_box("FriendKeepsake", Vector3(4.3, 0.09, -4.6), Vector3(0.28, 0.08, 0.28), Color(0.65, 0.43, 0.16), false)
+	_add_box("FriendKeepsake", Vector3(4.3, 0.09, -4.6), Vector3(0.28, 0.08, 0.28), Color(0.65, 0.43, 0.16), true)
 	var keepsake := get_node_or_null("FriendKeepsake")
 	if keepsake:
 		keepsake.set_meta("interaction_text", "Uma pulseira conhecida. Era do seu amigo. Você precisa descobrir o que aconteceu.")
