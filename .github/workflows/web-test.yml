@@ -1,4 +1,4 @@
-name: Build and publish PC browser prototype
+name: Restore and publish known-good step 9
 
 on:
   workflow_dispatch:
@@ -21,10 +21,10 @@ jobs:
     container:
       image: barichello/godot-ci:4.4.1
     steps:
-      - name: Checkout game prototype
+      - name: Checkout exact step 9 game snapshot
         uses: actions/checkout@v4
         with:
-          ref: feature/pc-browser-stable
+          ref: restore/step-9-known-good
 
       - name: Install matching Godot Web export templates
         run: |
