@@ -21,15 +21,20 @@ func _input(event: InputEvent) -> void:
 				elif action == "interact":
 					_try_interact()
 				else:
-					Input.action_press(action)
+					_set_player_touch_action(action, true)
 				get_viewport().set_input_as_handled()
 		else:
 			if active_touch_actions.has(event.index):
 				var action: String = active_touch_actions[event.index]
 				active_touch_actions.erase(event.index)
 				if action != "toggle_flashlight" and action != "interact":
-					Input.action_release(action)
+					_set_player_touch_action(action, false)
 				get_viewport().set_input_as_handled()
+
+func _set_player_touch_action(action: String, pressed: bool) -> void:
+	var player := get_node_or_null("Player")
+	if player != null and player.has_method("set_touch_action"):
+		player.call("set_touch_action", action, pressed)
 
 func _touch_action_at(position: Vector2) -> String:
 	var viewport_size := get_viewport().get_visible_rect().size
