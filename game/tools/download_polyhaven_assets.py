@@ -10,6 +10,7 @@ ASSETS = {
     "forrest_ground_01": "forest_ground",
     "mud_forest": "mud_forest",
     "bark_brown_01": "bark_brown",
+    "leafy_grass": "leafy_grass",
 }
 MAPS = {"Diffuse": "diff", "Rough": "rough", "nor_gl": "nor_gl"}
 
