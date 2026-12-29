@@ -13,15 +13,8 @@ extends CharacterBody3D
 var camera_pitch: float = 0.0
 var touch_actions: Dictionary = {}
 
-func _input(event: InputEvent) -> void:
-	# Touch camera control: swipe on the open right/middle area.
-	# The lower edge is reserved for the on-screen action buttons.
-	if event is InputEventScreenDrag:
-		var viewport_size := get_viewport().get_visible_rect().size
-		var in_look_area := event.position.x > viewport_size.x * 0.40
-		var above_action_row := event.position.y < viewport_size.y - 150.0
-		if in_look_area and above_action_row:
-			_rotate_camera(event.relative, touch_sensitivity)
+func apply_touch_look(relative_motion: Vector2) -> void:
+	_rotate_camera(relative_motion, touch_sensitivity)
 
 func _unhandled_input(event: InputEvent) -> void:
 	# Mouse support remains useful when previewing in the editor, but is not
