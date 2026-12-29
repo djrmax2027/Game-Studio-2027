@@ -1,6 +1,10 @@
-[gd_scene load_steps=2 format=3]
+[gd_scene load_steps=3 format=3]
 
 [ext_resource type="Script" path="res://scripts/opening_world.gd" id="1_world"]
+
+[sub_resource type="CapsuleShape3D" id="CapsuleShape3D_player"]
+radius = 0.35
+height = 1.7
 
 [node name="OpeningWorld" type="Node3D"]
 script = ExtResource("1_world")
@@ -9,7 +13,7 @@ script = ExtResource("1_world")
 position = Vector3(0, 1.0, 1.2)
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="Player"]
-shape = CapsuleShape3D.new()
+shape = SubResource("CapsuleShape3D_player")
 
 [node name="Camera3D" type="Camera3D" parent="Player"]
 position = Vector3(0, 0.55, 0)
