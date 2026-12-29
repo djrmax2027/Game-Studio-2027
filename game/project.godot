@@ -1,9 +1,9 @@
-; Game Studio 1 — Horror Survival Prototype
-; Compatible with Godot 4.x
+; Game Studio 1 — O Último Acampamento
+; Godot 4.x — Compatibility renderer
 config_version=5
 
 [application]
-config/name="Game Studio 1 - Horror Survival"
+config/name="O Último Acampamento"
 run/main_scene="res://scenes/main.tscn"
 
 [display]
@@ -15,7 +15,6 @@ window/size/window_height_override=720
 [rendering]
 renderer/rendering_method="gl_compatibility"
 renderer/rendering_method.mobile="gl_compatibility"
-textures/default_filters/use_nearest_mipmap_filter=false
 
 [input]
 move_forward={
@@ -36,7 +35,7 @@ move_right={
 }
 sprint={
 "deadzone": 0.2,
-"events": [Object(InputEventKey,"physical_keycode":_SHIFT)]
+"events": [Object(InputEventKey,"physical_keycode":4194325)]
 }
 toggle_flashlight={
 "deadzone": 0.2,
