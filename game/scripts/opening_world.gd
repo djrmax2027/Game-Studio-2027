@@ -9,6 +9,7 @@ var objective_label: Label
 var hint_label: Label
 var opening_trigger: Area3D
 var bracelet_found := false
+var _pbr_texture_cache: Dictionary = {}
 
 func _ready() -> void:
 	_build_environment()
@@ -49,6 +50,12 @@ func _build_environment() -> void:
 	add_child(moon)
 
 	_add_box("Ground", Vector3(0, -0.35, -5), Vector3(64, 0.6, 64), Color(0.13, 0.15, 0.11), true)
+	var ground_mesh := get_node_or_null("Ground/MeshInstance3D") as MeshInstance3D
+	if ground_mesh:
+		var ground_material := _make_pbr_material("forest_ground", 13.0)
+		if ground_material:
+			ground_mesh.material_override = ground_material
+	_build_ground_layers()
 
 func _build_tent() -> void:
 	var canvas := Color(0.16, 0.19, 0.13)
@@ -130,6 +137,7 @@ func _add_forest_trunk(index: int, base: Vector3, height: float, radius: float, 
 	material.albedo_color = bark
 	material.roughness = 1.0
 	material.metallic = 0.0
+	_apply_pbr_maps(material, "bark_brown", 2.4)
 	trunk.material_override = material
 	root.add_child(trunk)
 	var collision := CollisionShape3D.new()
@@ -243,6 +251,63 @@ func _add_forest_rock(node_name: String, position: Vector3, rng: RandomNumberGen
 	rock.material_override = material
 	rock.name = node_name
 	add_child(rock)
+
+func _build_ground_layers() -> void:
+	# Irregular wet-mud patches break up the single flat green ground surface.
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 19027
+	var mud_material := _make_pbr_material("mud_forest", 3.0)
+	if mud_material == null:
+		return
+	for i in range(9):
+		var patch := MeshInstance3D.new()
+		patch.name = "WetMudPatch_%02d" % i
+		var plane := PlaneMesh.new()
+		plane.size = Vector2(rng.randf_range(5.0, 10.0), rng.randf_range(3.0, 7.0))
+		patch.mesh = plane
+		patch.position = Vector3(rng.randf_range(-13.0, 13.0), -0.035, rng.randf_range(-25.0, 3.0))
+		patch.rotation.y = rng.randf_range(0.0, TAU)
+		patch.material_override = mud_material
+		add_child(patch)
+
+
+func _make_pbr_material(asset_name: String, tiling: float) -> StandardMaterial3D:
+	var material := StandardMaterial3D.new()
+	_apply_pbr_maps(material, asset_name, tiling)
+	if material.albedo_texture == null:
+		return null
+	return material
+
+
+func _apply_pbr_maps(material: StandardMaterial3D, asset_name: String, tiling: float) -> void:
+	var folder := "res://assets/polyhaven/%s/" % asset_name
+	var diffuse_path := folder + asset_name + "_diff.jpg"
+	var rough_path := folder + asset_name + "_rough.jpg"
+	var normal_path := folder + asset_name + "_nor_gl.jpg"
+	var diffuse: Texture2D = _cached_pbr_texture(diffuse_path)
+	if diffuse == null:
+		return
+	material.albedo_texture = diffuse
+	material.roughness = 1.0
+	var rough: Texture2D = _cached_pbr_texture(rough_path)
+	if rough:
+		material.roughness_texture = rough
+	var normal: Texture2D = _cached_pbr_texture(normal_path)
+	if normal:
+		material.normal_enabled = true
+		material.normal_texture = normal
+		material.normal_scale = 0.72
+	material.uv1_scale = Vector3(tiling, tiling, 1.0)
+	material.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS_ANISOTROPIC
+
+
+func _cached_pbr_texture(path: String) -> Texture2D:
+	if _pbr_texture_cache.has(path):
+		return _pbr_texture_cache[path] as Texture2D
+	var texture := load(path) as Texture2D
+	_pbr_texture_cache[path] = texture
+	return texture
+
 
 func _build_ui() -> void:
 	var layer := CanvasLayer.new()
