@@ -11,6 +11,7 @@ extends CharacterBody3D
 @onready var flashlight: SpotLight3D = $Camera3D/Flashlight
 
 var camera_pitch: float = 0.0
+var touch_actions: Dictionary = {}
 
 func _input(event: InputEvent) -> void:
 	# Touch camera control: swipe on the open right/middle area.
@@ -49,15 +50,28 @@ func _process(_delta: float) -> void:
 	if Input.is_action_just_pressed("toggle_flashlight"):
 		flashlight.visible = not flashlight.visible
 
+func set_touch_action(action: String, pressed: bool) -> void:
+	touch_actions[action] = pressed
+
 func _physics_process(delta: float) -> void:
 	if not is_on_floor():
 		velocity.y -= gravity * delta
 	else:
 		velocity.y = 0.0
 
+	# Combine physical keyboard/gamepad input with explicit mobile touch states.
 	var input_vector := Input.get_vector("move_left", "move_right", "move_forward", "move_back")
+	if touch_actions.get("move_left", false):
+		input_vector.x -= 1.0
+	if touch_actions.get("move_right", false):
+		input_vector.x += 1.0
+	if touch_actions.get("move_forward", false):
+		input_vector.y -= 1.0
+	if touch_actions.get("move_back", false):
+		input_vector.y += 1.0
+	input_vector = input_vector.limit_length(1.0)
 	var direction := (global_transform.basis * Vector3(input_vector.x, 0.0, input_vector.y)).normalized()
-	var current_speed := sprint_speed if Input.is_action_pressed("sprint") else walk_speed
+	var current_speed := sprint_speed if (Input.is_action_pressed("sprint") or touch_actions.get("sprint", false)) else walk_speed
 	if direction.length() > 0.0:
 		velocity.x = direction.x * current_speed
 		velocity.z = direction.z * current_speed
