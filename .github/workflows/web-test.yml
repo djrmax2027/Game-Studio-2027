@@ -1,10 +1,16 @@
-name: Build and publish realistic flashlight pass 4
+name: Validate and publish graphics pipeline
 
 on:
   workflow_dispatch:
+    inputs:
+      target_branch:
+        description: "Branch to validate and publish"
+        required: true
+        default: "feature/photorealistic-dual-render-pipeline"
+        type: string
   push:
     branches:
-      - main
+      - feature/photorealistic-dual-render-pipeline
 
 permissions:
   contents: read
@@ -24,7 +30,7 @@ jobs:
       - name: Checkout tested lighting improvement branch
         uses: actions/checkout@v4
         with:
-          ref: feature/flashlight-realistic-light-pass4
+          ref: ${{ inputs.target_branch || github.ref }}
 
       - name: Install matching Godot Web export templates
         run: |
@@ -47,6 +53,9 @@ jobs:
           test -s game/scenes/camp_opening.tscn
           test -s game/scripts/opening_world.gd
           test -s game/scripts/player_controller.gd
+          test -s game/scripts/graphics_quality.gd
+          grep -q 'GraphicsQuality=' game/project.godot
+          grep -q 'renderer/rendering_method.web="gl_compatibility"' game/project.godot
           grep -q 'res://scripts/player_controller.gd' game/scenes/camp_opening.tscn
           grep -q 'name="Web"' game/export_presets.cfg
 
