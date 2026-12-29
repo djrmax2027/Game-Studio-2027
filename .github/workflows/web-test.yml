@@ -75,6 +75,7 @@ jobs:
           test -s game/assets/polyhaven/forest_ground/forest_ground_diff.jpg
           test -s game/assets/polyhaven/mud_forest/mud_forest_diff.jpg
           test -s game/assets/polyhaven/bark_brown/bark_brown_diff.jpg
+          test -s game/assets/polyhaven/leafy_grass/leafy_grass_diff.jpg
           test -s game/assets/polyhaven/models/forest_stump/forest_stump.gltf
 
       - name: Import and validate Godot project
