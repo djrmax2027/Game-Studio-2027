@@ -143,39 +143,41 @@ func _build_touch_controls(layer: CanvasLayer) -> void:
 	layer.add_child(controls)
 
 	# Direction pad on the lower-left; buttons can be held together with a look swipe.
-	_add_touch_button(controls, "▲", "move_forward", false, Vector2(0.10, 0.73), Vector2(62, 62))
-	_add_touch_button(controls, "▼", "move_back", false, Vector2(0.10, 0.88), Vector2(62, 62))
-	_add_touch_button(controls, "◀", "move_left", false, Vector2(0.035, 0.805), Vector2(62, 62))
-	_add_touch_button(controls, "▶", "move_right", false, Vector2(0.165, 0.805), Vector2(62, 62))
-	_add_touch_button(controls, "CORRER", "sprint", false, Vector2(0.035, 0.68), Vector2(104, 46))
+	_add_touch_button(controls, "▲", "move_forward", false, Vector2(112, 0.77), Vector2(62, 62))
+	_add_touch_button(controls, "▼", "move_back", false, Vector2(112, 0.91), Vector2(62, 62))
+	_add_touch_button(controls, "◀", "move_left", false, Vector2(42, 0.84), Vector2(62, 62))
+	_add_touch_button(controls, "▶", "move_right", false, Vector2(182, 0.84), Vector2(62, 62))
+	_add_touch_button(controls, "CORRER", "sprint", false, Vector2(70, 0.68), Vector2(104, 46))
 
 	# Action buttons on the lower-right. The open area above them is reserved for camera swipes.
-	_add_touch_button(controls, "LUZ", "toggle_flashlight", true, Vector2(0.80, 0.80), Vector2(78, 58), true)
-	_add_touch_button(controls, "EXAMINAR", "interact", true, Vector2(0.80, 0.90), Vector2(112, 54), true)
+	_add_touch_button(controls, "LUZ", "toggle_flashlight", true, Vector2(60, 0.79), Vector2(78, 58))
+	_add_touch_button(controls, "EXAMINAR", "interact", true, Vector2(70, 0.91), Vector2(112, 54))
 
-func _add_touch_button(parent: Control, caption: String, action: String, right_side: bool, anchor: Vector2, button_size: Vector2, toggle_action: bool = false) -> void:
+func _add_touch_button(parent: Control, caption: String, action: String, right_side: bool, position: Vector2, button_size: Vector2) -> void:
 	var button := Button.new()
 	button.text = caption
-	button.anchor_left = anchor.x
-	button.anchor_right = anchor.x
-	button.anchor_top = anchor.y
-	button.anchor_bottom = anchor.y
-	button.offset_left = -button_size.x * 0.5
-	button.offset_right = button_size.x * 0.5
+	button.anchor_top = position.y
+	button.anchor_bottom = position.y
 	button.offset_top = -button_size.y * 0.5
 	button.offset_bottom = button_size.y * 0.5
+	if right_side:
+		button.anchor_left = 1.0
+		button.anchor_right = 1.0
+		button.offset_left = -position.x - button_size.x * 0.5
+		button.offset_right = -position.x + button_size.x * 0.5
+	else:
+		button.anchor_left = 0.0
+		button.anchor_right = 0.0
+		button.offset_left = position.x - button_size.x * 0.5
+		button.offset_right = position.x + button_size.x * 0.5
 	button.add_theme_font_size_override("font_size", 16)
 	button.add_theme_color_override("font_color", Color(1, 1, 1, 1))
 	button.add_theme_stylebox_override("normal", _touch_button_style(Color(0.035, 0.055, 0.045, 0.78)))
 	button.add_theme_stylebox_override("pressed", _touch_button_style(Color(0.22, 0.29, 0.19, 0.94)))
 	button.add_theme_stylebox_override("hover", _touch_button_style(Color(0.10, 0.15, 0.11, 0.9)))
 	button.focus_mode = Control.FOCUS_NONE
-	if toggle_action:
-		button.button_down.connect(_press_touch_action.bind(action))
-		button.button_up.connect(_release_touch_action.bind(action))
-	else:
-		button.button_down.connect(_press_touch_action.bind(action))
-		button.button_up.connect(_release_touch_action.bind(action))
+	button.button_down.connect(_press_touch_action.bind(action))
+	button.button_up.connect(_release_touch_action.bind(action))
 	parent.add_child(button)
 
 func _touch_button_style(fill: Color) -> StyleBoxFlat:
