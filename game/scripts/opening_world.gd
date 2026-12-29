@@ -171,7 +171,8 @@ func _add_touch_button(parent: Control, caption: String, action: String, right_s
 	button.add_theme_stylebox_override("hover", _touch_button_style(Color(0.10, 0.15, 0.11, 0.9)))
 	button.focus_mode = Control.FOCUS_NONE
 	if toggle_action:
-		button.button_up.connect(_tap_touch_action.bind(action))
+		button.button_down.connect(_press_touch_action.bind(action))
+		button.button_up.connect(_release_touch_action.bind(action))
 	else:
 		button.button_down.connect(_press_touch_action.bind(action))
 		button.button_up.connect(_release_touch_action.bind(action))
