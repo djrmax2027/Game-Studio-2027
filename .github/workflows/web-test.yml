@@ -48,7 +48,17 @@ jobs:
           grep -q 'name="Web"' game/export_presets.cfg
 
       - name: Import and validate Godot project
-        run: godot --headless --path game --editor --quit
+        run: |
+          set -eu
+          godot --headless --path game --editor --quit > /tmp/godot-import.log 2>&1 || {
+            cat /tmp/godot-import.log
+            exit 1
+          }
+          cat /tmp/godot-import.log
+          if grep -E 'SCRIPT ERROR:|Parse Error:|Failed to load script' /tmp/godot-import.log; then
+            echo "Godot reported script errors; refusing to publish."
+            exit 1
+          fi
 
       - name: Export Godot project to HTML5
         run: |
