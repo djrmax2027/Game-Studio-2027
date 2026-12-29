@@ -1,0 +1,247 @@
+extends Node3D
+## Builds a small playable campsite blockout using primitive geometry.
+## This is an early greybox scene; final art and assets will replace these shapes.
+
+const PLAYER_GROUP := "player"
+
+var message_label: Label
+var objective_label: Label
+var hint_label: Label
+var opening_trigger: Area3D
+var bracelet_found := false
+
+func _ready() -> void:
+	_build_environment()
+	_build_tent()
+	_build_campsite()
+	_build_forest_edge()
+	_build_ui()
+	_create_opening_trigger()
+	Input.set_mouse_mode(Input.MOUSE_MODE_CAPTURED)
+	_show_message("Você acorda assustado. O acampamento está silencioso...", 5.0)
+	objective_label.text = "OBJETIVO  •  Saia da barraca e descubra o que aconteceu."
+
+func _build_environment() -> void:
+	var env := WorldEnvironment.new()
+	var environment := Environment.new()
+	environment.background_mode = Environment.BG_SKY
+	var sky := Sky.new()
+	var sky_material := ProceduralSkyMaterial.new()
+	sky_material.sky_top_color = Color(0.008, 0.014, 0.035)
+	sky_material.sky_horizon_color = Color(0.035, 0.045, 0.07)
+	sky_material.ground_bottom_color = Color(0.008, 0.012, 0.018)
+	sky_material.ground_horizon_color = Color(0.025, 0.03, 0.04)
+	sky.sky_material = sky_material
+	environment.sky = sky
+	environment.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
+	environment.ambient_light_color = Color(0.18, 0.2, 0.27)
+	environment.ambient_light_energy = 0.35
+	environment.tonemap_mode = Environment.TONE_MAPPER_FILMIC
+	env.environment = environment
+	add_child(env)
+
+	var moon := DirectionalLight3D.new()
+	moon.rotation = Vector3(deg_to_rad(-48), deg_to_rad(-28), 0)
+	moon.light_color = Color(0.48, 0.56, 0.78)
+	moon.light_energy = 0.22
+	moon.shadow_enabled = true
+	add_child(moon)
+
+	_add_box("Ground", Vector3(0, -0.35, -5), Vector3(64, 0.6, 64), Color(0.075, 0.085, 0.065), true)
+
+func _build_tent() -> void:
+	var canvas := Color(0.16, 0.19, 0.13)
+	_add_box("TentFloor", Vector3(0, 0.03, 0.5), Vector3(3.1, 0.12, 5.8), Color(0.09, 0.1, 0.075), true)
+	_add_box("TentLeftWall", Vector3(-1.48, 0.95, 0.5), Vector3(0.12, 1.9, 5.7), canvas, true)
+	_add_box("TentRightWall", Vector3(1.48, 0.95, 0.5), Vector3(0.12, 1.9, 5.7), canvas, true)
+	_add_box("TentBackWall", Vector3(0, 0.95, 3.34), Vector3(3.0, 1.9, 0.12), canvas, true)
+	_add_box_rotated("TentRoofLeft", Vector3(-0.73, 1.78, 0.5), Vector3(2.1, 0.12, 5.8), canvas, Vector3(0, 0, deg_to_rad(42)), true)
+	_add_box_rotated("TentRoofRight", Vector3(0.73, 1.78, 0.5), Vector3(2.1, 0.12, 5.8), canvas, Vector3(0, 0, deg_to_rad(-42)), true)
+	_add_box("TentFrontLeft", Vector3(-1.12, 0.9, -2.34), Vector3(0.72, 1.8, 0.12), canvas, true)
+	_add_box("TentFrontRight", Vector3(1.12, 0.9, -2.34), Vector3(0.72, 1.8, 0.12), canvas, true)
+	_add_box("SleepingBag", Vector3(-0.55, 0.15, 1.5), Vector3(0.9, 0.18, 1.8), Color(0.25, 0.27, 0.22), false)
+	_add_box("BackpackInside", Vector3(0.85, 0.28, 2.3), Vector3(0.48, 0.55, 0.35), Color(0.12, 0.16, 0.12), false)
+
+func _build_campsite() -> void:
+	_add_box("CollapsedTent", Vector3(-5.2, 0.32, -6.0), Vector3(3.0, 0.5, 2.6), Color(0.18, 0.13, 0.11), false)
+	_add_box_rotated("TornTentFabric", Vector3(-5.0, 0.8, -6.0), Vector3(2.8, 0.08, 2.1), Color(0.22, 0.18, 0.13), Vector3(0.25, 0, 0.2), false)
+	_add_box("ScatteredBag", Vector3(3.5, 0.25, -7.0), Vector3(0.7, 0.35, 0.45), Color(0.12, 0.17, 0.13), false)
+	_add_box_rotated("ScatteredClothes", Vector3(2.0, 0.08, -5.8), Vector3(0.9, 0.12, 0.65), Color(0.32, 0.16, 0.14), Vector3(0.05, 0.4, 0.2), false)
+	_add_box("ExtinguishedFireRing", Vector3(0, 0.08, -8.0), Vector3(1.6, 0.16, 1.6), Color(0.12, 0.11, 0.1), false)
+	for i in range(7):
+		var angle := TAU * float(i) / 7.0
+		_add_box("Firewood_%d" % i, Vector3(cos(angle) * 0.8, 0.14, -8.0 + sin(angle) * 0.8), Vector3(0.65, 0.12, 0.13), Color(0.16, 0.09, 0.055), false, Vector3(0, angle, 0))
+	_add_box("FriendKeepsake", Vector3(4.3, 0.09, -4.6), Vector3(0.28, 0.08, 0.28), Color(0.65, 0.43, 0.16), false)
+	var keepsake := get_node_or_null("FriendKeepsake")
+	if keepsake:
+		keepsake.set_meta("interaction_text", "Uma pulseira conhecida. Era do seu amigo. Você precisa descobrir o que aconteceu.")
+		keepsake.add_to_group("interactable")
+	_add_box("DragMarkA", Vector3(5.8, 0.025, -5.8), Vector3(0.18, 0.035, 2.6), Color(0.035, 0.04, 0.03), false, Vector3(0, 0.55, 0))
+	_add_box("DragMarkB", Vector3(6.0, 0.025, -7.2), Vector3(0.16, 0.035, 1.8), Color(0.035, 0.04, 0.03), false, Vector3(0, 0.55, 0))
+
+func _build_forest_edge() -> void:
+	for i in range(28):
+		var x := float((i * 17) % 31) - 15.0
+		var z := -13.0 - float((i * 11) % 24)
+		if absf(x) < 2.2 and z > -19.0:
+			continue
+		var trunk_height := 4.0 + float(i % 4) * 0.8
+		_add_cylinder("TreeTrunk_%d" % i, Vector3(x, trunk_height * 0.5, z), 0.22 + float(i % 3) * 0.07, trunk_height, Color(0.09, 0.065, 0.045), true)
+		_add_sphere("TreeCanopy_%d" % i, Vector3(x, trunk_height + 1.0, z), 1.4 + float(i % 3) * 0.3, Color(0.025, 0.07, 0.045), false)
+
+func _build_ui() -> void:
+	var layer := CanvasLayer.new()
+	add_child(layer)
+	var panel := ColorRect.new()
+	panel.color = Color(0.015, 0.02, 0.025, 0.62)
+	panel.position = Vector2(24, 24)
+	panel.size = Vector2(760, 122)
+	layer.add_child(panel)
+
+	message_label = Label.new()
+	message_label.position = Vector2(42, 35)
+	message_label.size = Vector2(720, 48)
+	message_label.add_theme_font_size_override("font_size", 22)
+	message_label.add_theme_color_override("font_color", Color(0.92, 0.91, 0.84))
+	layer.add_child(message_label)
+
+	objective_label = Label.new()
+	objective_label.position = Vector2(42, 83)
+	objective_label.size = Vector2(720, 28)
+	objective_label.add_theme_font_size_override("font_size", 16)
+	objective_label.add_theme_color_override("font_color", Color(0.75, 0.82, 0.72))
+	layer.add_child(objective_label)
+
+	hint_label = Label.new()
+	hint_label.anchor_left = 0.5
+	hint_label.anchor_top = 1.0
+	hint_label.anchor_right = 0.5
+	hint_label.anchor_bottom = 1.0
+	hint_label.offset_left = -250
+	hint_label.offset_top = -64
+	hint_label.offset_right = 250
+	hint_label.offset_bottom = -24
+	hint_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	hint_label.add_theme_font_size_override("font_size", 16)
+	hint_label.add_theme_color_override("font_color", Color(0.95, 0.9, 0.75))
+	layer.add_child(hint_label)
+	hint_label.text = "WASD mover  •  Mouse olhar  •  Shift correr  •  F lanterna  •  E examinar"
+
+func _create_opening_trigger() -> void:
+	opening_trigger = Area3D.new()
+	opening_trigger.name = "TentExitTrigger"
+	opening_trigger.position = Vector3(0, 1.0, -3.2)
+	var shape := BoxShape3D.new()
+	shape.size = Vector3(2.4, 2.0, 1.5)
+	var collision := CollisionShape3D.new()
+	collision.shape = shape
+	opening_trigger.add_child(collision)
+	opening_trigger.body_entered.connect(_on_tent_exit_entered)
+	add_child(opening_trigger)
+
+func _on_tent_exit_entered(body: Node3D) -> void:
+	if body.name == "Player":
+		objective_label.text = "OBJETIVO  •  Investigue o acampamento. Procure pistas."
+		_show_message("Ninguém responde. As barracas estão destruídas... Onde estão todos?", 6.0)
+
+func _add_box(node_name: String, pos: Vector3, size: Vector3, color: Color, collision: bool, rot: Vector3 = Vector3.ZERO) -> void:
+	_add_box_rotated(node_name, pos, size, color, rot, collision)
+
+func _add_box_rotated(node_name: String, pos: Vector3, size: Vector3, color: Color, rot: Vector3, collision: bool) -> void:
+	var root: Node3D
+	if collision:
+		root = StaticBody3D.new()
+	else:
+		root = Node3D.new()
+	root.name = node_name
+	root.position = pos
+	root.rotation = rot
+	add_child(root)
+	var mesh_instance := MeshInstance3D.new()
+	var mesh := BoxMesh.new()
+	mesh.size = size
+	mesh_instance.mesh = mesh
+	var material := StandardMaterial3D.new()
+	material.albedo_color = color
+	material.roughness = 1.0
+	mesh_instance.material_override = material
+	root.add_child(mesh_instance)
+	if collision:
+		var shape_node := CollisionShape3D.new()
+		var shape := BoxShape3D.new()
+		shape.size = size
+		shape_node.shape = shape
+		root.add_child(shape_node)
+
+func _add_cylinder(node_name: String, pos: Vector3, radius: float, height: float, color: Color, collision: bool) -> void:
+	var root: Node3D = StaticBody3D.new() if collision else Node3D.new()
+	root.name = node_name
+	root.position = pos
+	add_child(root)
+	var mesh_instance := MeshInstance3D.new()
+	var mesh := CylinderMesh.new()
+	mesh.top_radius = radius
+	mesh.bottom_radius = radius * 1.25
+	mesh.height = height
+	mesh_instance.mesh = mesh
+	var mat := StandardMaterial3D.new()
+	mat.albedo_color = color
+	mat.roughness = 1.0
+	mesh_instance.material_override = mat
+	root.add_child(mesh_instance)
+	if collision:
+		var shape_node := CollisionShape3D.new()
+		var shape := CylinderShape3D.new()
+		shape.radius = radius
+		shape.height = height
+		shape_node.shape = shape
+		root.add_child(shape_node)
+
+func _add_sphere(node_name: String, pos: Vector3, radius: float, color: Color, collision: bool) -> void:
+	var root: Node3D = StaticBody3D.new() if collision else Node3D.new()
+	root.name = node_name
+	root.position = pos
+	add_child(root)
+	var mesh_instance := MeshInstance3D.new()
+	var mesh := SphereMesh.new()
+	mesh.radius = radius
+	mesh.height = radius * 2.0
+	mesh_instance.mesh = mesh
+	var mat := StandardMaterial3D.new()
+	mat.albedo_color = color
+	mat.roughness = 1.0
+	mesh_instance.material_override = mat
+	root.add_child(mesh_instance)
+	if collision:
+		var shape_node := CollisionShape3D.new()
+		var shape := SphereShape3D.new()
+		shape.radius = radius
+		shape_node.shape = shape
+		root.add_child(shape_node)
+
+func _show_message(message: String, duration: float) -> void:
+	message_label.text = message
+	await get_tree().create_timer(duration).timeout
+	if is_instance_valid(message_label) and message_label.text == message:
+		message_label.text = ""
+
+func _unhandled_input(event: InputEvent) -> void:
+	if event.is_action_pressed("interact"):
+		_try_interact()
+
+func _try_interact() -> void:
+	var camera := get_node_or_null("Player/Camera3D") as Camera3D
+	if camera == null:
+		return
+	var from := camera.global_position
+	var to := from + (-camera.global_transform.basis.z * 3.0)
+	var query := PhysicsRayQueryParameters3D.create(from, to)
+	query.exclude = [get_node("Player").get_rid()]
+	var hit := get_world_3d().direct_space_state.intersect_ray(query)
+	if hit.is_empty():
+		return
+	var target := hit.collider as Node
+	if target != null and target.is_in_group("interactable"):
+		var text := str(target.get_meta("interaction_text", "Você encontrou uma pista."))
+		message_label.text = text
+		objective_label.text = "OBJETIVO  •  Continue investigando o acampamento."
