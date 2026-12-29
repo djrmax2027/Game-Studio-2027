@@ -72,6 +72,9 @@ def download_polyhaven_model(asset_id, folder_name, root):
 
 
 ASSET_MODELS = {"tree_stump_01": "forest_stump"}
+EXTERNAL_MODELS = {
+    "forest_oak": "https://stuffin3d.com/assets/mediterranean-pedunculate-oak.glb",
+}
 
 
 def main():
@@ -92,6 +95,14 @@ def main():
             manifest.append(f"{asset_id} | {api_map} | 1K JPG | CC0 | {filename}")
             print("Downloaded", destination, os.path.getsize(destination), "bytes")
     model_paths = {}
+    for folder_name, url in EXTERNAL_MODELS.items():
+        folder = os.path.join(root, "models", folder_name)
+        os.makedirs(folder, exist_ok=True)
+        destination = os.path.join(folder, folder_name + ".glb")
+        download(url, destination)
+        model_paths[folder_name] = f"res://assets/polyhaven/models/{folder_name}/{folder_name}.glb"
+        manifest.append(f"Stuffin3D Mediterranean Pedunculate Oak | GLB | CC0 | {model_paths[folder_name]}")
+        print("Downloaded realistic tree", destination, os.path.getsize(destination), "bytes")
     for asset_id, folder_name in ASSET_MODELS.items():
         model_paths[folder_name] = download_polyhaven_model(asset_id, folder_name, root)
         manifest.append(f"{asset_id} | glTF | 1K/available | CC0 | {model_paths[folder_name]}")
