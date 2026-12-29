@@ -125,7 +125,59 @@ func _build_ui() -> void:
 	hint_label.add_theme_font_size_override("font_size", 16)
 	hint_label.add_theme_color_override("font_color", Color(0.95, 0.9, 0.75))
 	layer.add_child(hint_label)
-	hint_label.text = "WASD mover  •  Mouse olhar  •  Shift correr  •  F lanterna  •  E examinar"
+	if OS.has_feature("web"):
+		hint_label.text = "Toque nos controles • Arraste o lado direito para olhar"
+		_build_touch_controls(layer)
+	else:
+		hint_label.text = "WASD mover  •  Mouse olhar  •  Shift correr  •  F lanterna  •  E examinar"
+
+func _build_touch_controls(layer: CanvasLayer) -> void:
+	var controls := Control.new()
+	controls.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	controls.mouse_filter = Control.MOUSE_FILTER_PASS
+	layer.add_child(controls)
+
+	_add_touch_button(controls, "▲", "move_forward", Vector2(82, -194))
+	_add_touch_button(controls, "▼", "move_back", Vector2(82, -66))
+	_add_touch_button(controls, "◀", "move_left", Vector2(18, -130))
+	_add_touch_button(controls, "▶", "move_right", Vector2(146, -130))
+	_add_touch_button(controls, "CORRER", "sprint", Vector2(18, -222), Vector2(104, 48))
+	_add_touch_button(controls, "LUZ", "toggle_flashlight", Vector2(-142, -132), Vector2(112, 54), true)
+	_add_touch_button(controls, "OLHAR/EXAMINAR", "interact", Vector2(-170, -66), Vector2(140, 54), true)
+
+func _add_touch_button(parent: Control, caption: String, action: String, offset: Vector2, button_size: Vector2 = Vector2(60, 60), right_side: bool = false) -> void:
+	var button := Button.new()
+	button.text = caption
+	button.size = button_size
+	button.anchor_top = 1.0
+	button.anchor_bottom = 1.0
+	if right_side:
+		button.anchor_left = 1.0
+		button.anchor_right = 1.0
+		button.offset_left = offset.x
+		button.offset_right = offset.x + button_size.x
+	else:
+		button.anchor_left = 0.0
+		button.anchor_right = 0.0
+		button.offset_left = offset.x
+		button.offset_right = offset.x + button_size.x
+	button.offset_top = offset.y
+	button.offset_bottom = offset.y + button_size.y
+	button.add_theme_font_size_override("font_size", 16)
+	button.modulate = Color(1, 1, 1, 0.88)
+	button.button_down.connect(_press_touch_action.bind(action))
+	button.button_up.connect(_release_touch_action.bind(action))
+	parent.add_child(button)
+
+func _press_touch_action(action: String) -> void:
+	Input.action_press(action)
+
+func _release_touch_action(action: String) -> void:
+	Input.action_release(action)
+
+func _process(_delta: float) -> void:
+	if Input.is_action_just_pressed("interact"):
+		_try_interact()
 
 func _create_opening_trigger() -> void:
 	opening_trigger = Area3D.new()
@@ -225,9 +277,6 @@ func _show_message(message: String, duration: float) -> void:
 	if is_instance_valid(message_label) and message_label.text == message:
 		message_label.text = ""
 
-func _unhandled_input(event: InputEvent) -> void:
-	if event.is_action_pressed("interact"):
-		_try_interact()
 
 func _try_interact() -> void:
 	var camera := get_node_or_null("Player/Camera3D") as Camera3D
