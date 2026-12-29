@@ -16,7 +16,11 @@ O acampamento está destruído: barracas rasgadas, mochilas e roupas espalhadas,
 
 Sem saber o que atacou o grupo, ele segue rastros pela mata. Encontra uma casa de madeira abandonada, onde pode buscar abrigo e suprimentos. Bilhetes, fotografias, objetos e pistas ambientais revelam aos poucos que a floresta esconde algo ligado às lendas do folclore brasileiro.
 
-**Pergunta central:** o que aconteceu naquela noite, quem — ou o que — atacou o acampamento, e por que o menino foi poupado?
+Desde pequeno, o menino usa um colar com um amuleto antigo, herdado de sua família. A tradição é transmiti-lo de geração em geração, de pai para filho, desde os tempos de seus tataravós — embora a história completa de sua origem tenha se perdido ou seja mantida em segredo. Para ele, sempre foi apenas uma lembrança de família. Na noite do desaparecimento, porém, o amuleto reage quando uma presença sobrenatural se aproxima: esquenta, vibra ou emite um brilho muito discreto. As reações devem ser sutis no começo, para que o jogador não entenda imediatamente seu significado.
+
+A investigação revela que a linhagem do menino está ligada a uma antiga lenda da região. O colar pode ser uma proteção, uma chave ou um sinal de reconhecimento para a entidade — mas sua verdadeira função permanece um mistério. Isso levanta uma nova pergunta: o menino foi poupado por causa do amuleto, ou a entidade estava esperando que ele finalmente descobrisse sua origem?
+
+**Pergunta central:** o que aconteceu naquela noite, quem — ou o que — atacou o acampamento, e qual é a ligação entre o menino, o amuleto e a antiga lenda da região?
 
 **Fantasia do jogador:** sentir-se vulnerável em uma floresta brasileira enorme e ameaçadora, investigar uma tragédia e sobreviver usando atenção, inteligência e coragem.
 
@@ -58,8 +62,10 @@ Sem saber o que atacou o grupo, ele segue rastros pela mata. Encontra uma casa d
 
 ### Capítulo 4 — O Que Aconteceu
 - O menino reúne evidências sobre a noite do desaparecimento.
-- Descobre que o ataque pode estar ligado a uma antiga história local e a algo que o grupo encontrou ou perturbou.
-- As pistas explicam parte dos acontecimentos, mas deixam uma dúvida inquietante.
+- Registros antigos, símbolos e relatos apontam para uma lenda regional e para uma família que guardava um amuleto por muitas gerações.
+- Ele percebe que o desenho gravado no próprio colar aparece em documentos e lugares da mata.
+- Descobre que o ataque pode estar ligado a algo que o grupo encontrou ou perturbou — e que sua sobrevivência talvez não tenha sido acaso.
+- As pistas explicam parte dos acontecimentos, mas não revelam de imediato se o amuleto protege o menino ou o identifica para a entidade.
 - Final sugerido: o jogador alcança um caminho de saída, mas ouve novamente o sinal que marcou o início da noite. O destino dos demais amigos e a verdadeira natureza da mata podem sustentar uma continuação.
 
 ## 5. Criaturas do folclore
@@ -80,6 +86,7 @@ As aparições serão graduais. Na primeira versão jogável, implementar soment
 - **Sobrevivência:** barra de energia para corrida; sem fome, sede ou crafting complexo na primeira versão.
 - **Perseguição:** esconder-se, quebrar linha de visão e escapar; sem armas de fogo.
 - **Investigação:** encontrar pistas e montar uma sequência simples dos acontecimentos em um caderno.
+- **Amuleto de família:** objeto narrativo herdado por gerações; reage discretamente perto de sinais sobrenaturais e funciona como pista, sem virar uma arma ou solução automática.
 - **Objetivos:** tarefas curtas e claras, comunicadas pelo ambiente e pelo caderno.
 
 ## 7. Primeiro protótipo jogável
@@ -117,5 +124,7 @@ Experiência de aproximadamente 10–15 minutos:
 - Quem é o amigo reconhecido e qual objeto os conecta?
 - Região brasileira fictícia que inspira a mata.
 - O que o grupo encontrou ou fez antes de dormir?
+- Qual é o nome e a origem exata do amuleto, e qual lenda regional explica sua função?
+- O amuleto protege o menino, identifica sua linhagem ou também cobra um preço?
 - O menino foi poupado por acaso ou por uma razão ligada às lendas?
 - Tom do final: esperançoso, misterioso ou ambíguo?
