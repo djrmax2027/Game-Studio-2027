@@ -114,6 +114,13 @@ func _build_forest_edge() -> void:
 
 	_add_polyhaven_stumps(rng)
 
+	for i in range(24):
+		var x := rng.randf_range(-15.0, 15.0)
+		var z := rng.randf_range(-31.0, -7.0)
+		if absf(x) < 2.0 and z > -18.0:
+			continue
+		_add_forest_rock("ForestRock_%d" % i, Vector3(x, 0.02, z), rng)
+
 
 func _add_polyhaven_stumps(rng: RandomNumberGenerator) -> void:
 	# One optimized scanned asset, instanced sparingly to keep mobile draw cost controlled.
@@ -128,13 +135,6 @@ func _add_polyhaven_stumps(rng: RandomNumberGenerator) -> void:
 		var size := rng.randf_range(0.72, 1.05)
 		stump.scale = Vector3.ONE * size
 		add_child(stump)
-
-	for i in range(24):
-		var x := rng.randf_range(-15.0, 15.0)
-		var z := rng.randf_range(-31.0, -7.0)
-		if absf(x) < 2.0 and z > -18.0:
-			continue
-		_add_forest_rock("ForestRock_%d" % i, Vector3(x, 0.02, z), rng)
 
 
 func _add_forest_trunk(index: int, base: Vector3, height: float, radius: float, bark: Color, rng: RandomNumberGenerator) -> void:
@@ -202,6 +202,8 @@ func _add_forest_crown(index: int, center: Vector3, rng: RandomNumberGenerator) 
 		var material := StandardMaterial3D.new()
 		material.albedo_color = greens[rng.randi_range(0, greens.size() - 1)]
 		material.roughness = 1.0
+		material.cull_mode = BaseMaterial3D.CULL_DISABLED
+		_apply_pbr_maps(material, "leafy_grass", 1.35)
 		crown.material_override = material
 		crown.name = "Canopy_%d_%d" % [index, cluster]
 		add_child(crown)
@@ -247,6 +249,8 @@ func _add_undergrowth(node_name: String, position: Vector3, rng: RandomNumberGen
 		var material := StandardMaterial3D.new()
 		material.albedo_color = leaf_colors[rng.randi_range(0, leaf_colors.size() - 1)]
 		material.roughness = 1.0
+		material.cull_mode = BaseMaterial3D.CULL_DISABLED
+		_apply_pbr_maps(material, "leafy_grass", 0.85)
 		blade.material_override = material
 		clump.add_child(blade)
 
