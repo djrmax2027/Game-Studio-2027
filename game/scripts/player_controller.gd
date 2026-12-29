@@ -1,9 +1,10 @@
 extends CharacterBody3D
-## Simple first-person controller for the opening campsite prototype.
+## Mobile-first first-person controller for Android, iOS and mobile Web.
 
 @export var walk_speed: float = 3.6
 @export var sprint_speed: float = 5.8
 @export var mouse_sensitivity: float = 0.002
+@export var touch_sensitivity: float = 0.004
 @export var gravity: float = 18.0
 
 @onready var camera: Camera3D = $Camera3D
@@ -11,36 +12,38 @@ extends CharacterBody3D
 
 var camera_pitch: float = 0.0
 
-func _ready() -> void:
-	if not OS.has_feature("web"):
-		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
-
 func _input(event: InputEvent) -> void:
-	# On phones, drag on the right half of the screen to look around.
-	if event is InputEventScreenDrag and OS.has_feature("web"):
-		if event.position.x > get_viewport().get_visible_rect().size.x * 0.42:
-			rotate_y(-event.relative.x * mouse_sensitivity * 1.8)
-			camera_pitch = clampf(
-				camera_pitch - event.relative.y * mouse_sensitivity * 1.8,
-				deg_to_rad(-82.0),
-				deg_to_rad(82.0)
-			)
-			camera.rotation.x = camera_pitch
+	# Touch camera control: swipe on the open right/middle area.
+	# The lower edge is reserved for the on-screen action buttons.
+	if event is InputEventScreenDrag:
+		var viewport_size := get_viewport().get_visible_rect().size
+		var in_look_area := event.position.x > viewport_size.x * 0.40
+		var above_action_row := event.position.y < viewport_size.y - 150.0
+		if in_look_area and above_action_row:
+			_rotate_camera(event.relative, touch_sensitivity)
 
 func _unhandled_input(event: InputEvent) -> void:
+	# Mouse support remains useful when previewing in the editor, but is not
+	# required by either mobile target.
 	if event is InputEventMouseMotion and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED:
-		rotate_y(-event.relative.x * mouse_sensitivity)
-		camera_pitch = clampf(
-			camera_pitch - event.relative.y * mouse_sensitivity,
-			deg_to_rad(-82.0),
-			deg_to_rad(82.0)
-		)
-		camera.rotation.x = camera_pitch
+		_rotate_camera(event.relative, mouse_sensitivity)
 
-	if event.is_action_pressed("ui_cancel"):
+	if event.is_action_pressed("ui_cancel") and not _is_touch_device():
 		Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
-	if event is InputEventMouseButton and event.pressed:
+	if event is InputEventMouseButton and event.pressed and not _is_touch_device():
 		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+
+func _rotate_camera(relative_motion: Vector2, sensitivity: float) -> void:
+	rotate_y(-relative_motion.x * sensitivity)
+	camera_pitch = clampf(
+		camera_pitch - relative_motion.y * sensitivity,
+		deg_to_rad(-82.0),
+		deg_to_rad(82.0)
+	)
+	camera.rotation.x = camera_pitch
+
+func _is_touch_device() -> bool:
+	return OS.has_feature("web") or DisplayServer.is_touchscreen_available()
 
 func _process(_delta: float) -> void:
 	if Input.is_action_just_pressed("toggle_flashlight"):
