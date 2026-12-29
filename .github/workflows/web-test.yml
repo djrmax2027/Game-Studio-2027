@@ -1,4 +1,4 @@
-name: Build and publish lighting improvement pass 2
+name: Build and publish realistic flashlight pass 4
 
 on:
   workflow_dispatch:
@@ -24,7 +24,7 @@ jobs:
       - name: Checkout tested lighting improvement branch
         uses: actions/checkout@v4
         with:
-          ref: feature/flashlight-beam-pass3
+          ref: feature/flashlight-realistic-light-pass4
 
       - name: Install matching Godot Web export templates
         run: |
