@@ -2,6 +2,9 @@ name: Build and publish iPhone web test
 
 on:
   workflow_dispatch:
+  push:
+    branches:
+      - feature/photorealistic-dual-render-pipeline
 
 permissions:
   contents: read
