@@ -2,12 +2,6 @@ name: Build and publish iPhone web test
 
 on:
   workflow_dispatch:
-    inputs:
-      source_branch:
-        description: Branch containing the Godot prototype
-        required: true
-        default: feature/game-studio-1-horror-godot
-        type: string
 
 permissions:
   contents: read
@@ -24,10 +18,10 @@ jobs:
     container:
       image: barichello/godot-ci:4.4.1
     steps:
-      - name: Checkout prototype branch
+      - name: Checkout game prototype
         uses: actions/checkout@v4
         with:
-          ref: ${{ inputs.source_branch }}
+          ref: feature/game-studio-1-horror-godot
 
       - name: Install matching Godot Web export templates
         run: |
@@ -42,7 +36,7 @@ jobs:
           test -f "$TEMPLATE_DIR/web_nothreads_debug.zip"
           test -f "$TEMPLATE_DIR/web_nothreads_release.zip"
 
-      - name: Validate project files before export
+      - name: Validate project files
         run: |
           set -eu
           test -s game/project.godot
