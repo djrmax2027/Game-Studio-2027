@@ -29,6 +29,19 @@ jobs:
         with:
           ref: ${{ inputs.source_branch }}
 
+      - name: Install matching Godot Web export templates
+        run: |
+          set -eu
+          GODOT_VERSION="4.4.1"
+          TEMPLATE_DIR="$HOME/.local/share/godot/export_templates/${GODOT_VERSION}.stable"
+          TMP_DIR="$(mktemp -d)"
+          mkdir -p "$TEMPLATE_DIR"
+          wget -q "https://github.com/godotengine/godot/releases/download/${GODOT_VERSION}-stable/Godot_v${GODOT_VERSION}-stable_export_templates.tpz" -O "$TMP_DIR/templates.tpz"
+          unzip -q "$TMP_DIR/templates.tpz" -d "$TMP_DIR/unpacked"
+          find "$TMP_DIR/unpacked" -type f -exec cp {} "$TEMPLATE_DIR/" \;
+          test -f "$TEMPLATE_DIR/web_nothreads_debug.zip"
+          test -f "$TEMPLATE_DIR/web_nothreads_release.zip"
+
       - name: Export Godot project to HTML5
         run: |
           mkdir -p game/build/web
