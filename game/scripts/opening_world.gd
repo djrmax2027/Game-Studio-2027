@@ -34,8 +34,8 @@ func _build_environment() -> void:
 	sky.sky_material = sky_material
 	environment.sky = sky
 	environment.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
-	environment.ambient_light_color = Color(0.18, 0.2, 0.27)
-	environment.ambient_light_energy = 0.35
+	environment.ambient_light_color = Color(0.22, 0.24, 0.31)
+	environment.ambient_light_energy = 0.48
 	environment.tonemap_mode = Environment.TONE_MAPPER_FILMIC
 	env.environment = environment
 	add_child(env)
@@ -43,7 +43,7 @@ func _build_environment() -> void:
 	var moon := DirectionalLight3D.new()
 	moon.rotation = Vector3(deg_to_rad(-48), deg_to_rad(-28), 0)
 	moon.light_color = Color(0.48, 0.56, 0.78)
-	moon.light_energy = 0.22
+	moon.light_energy = 0.30
 	moon.shadow_enabled = true
 	add_child(moon)
 
