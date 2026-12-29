@@ -24,7 +24,7 @@ jobs:
       - name: Checkout tested lighting improvement branch
         uses: actions/checkout@v4
         with:
-          ref: feature/lighting-flashlight-pass2
+          ref: feature/flashlight-beam-pass3
 
       - name: Install matching Godot Web export templates
         run: |
