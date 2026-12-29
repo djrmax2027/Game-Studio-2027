@@ -12,7 +12,20 @@ extends CharacterBody3D
 var camera_pitch: float = 0.0
 
 func _ready() -> void:
-	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+	if not OS.has_feature("web"):
+		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+
+func _input(event: InputEvent) -> void:
+	# On phones, drag on the right half of the screen to look around.
+	if event is InputEventScreenDrag and OS.has_feature("web"):
+		if event.position.x > get_viewport().get_visible_rect().size.x * 0.42:
+			rotate_y(-event.relative.x * mouse_sensitivity * 1.8)
+			camera_pitch = clampf(
+				camera_pitch - event.relative.y * mouse_sensitivity * 1.8,
+				deg_to_rad(-82.0),
+				deg_to_rad(82.0)
+			)
+			camera.rotation.x = camera_pitch
 
 func _unhandled_input(event: InputEvent) -> void:
 	if event is InputEventMouseMotion and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED:
@@ -24,12 +37,14 @@ func _unhandled_input(event: InputEvent) -> void:
 		)
 		camera.rotation.x = camera_pitch
 
-	if event.is_action_pressed("toggle_flashlight"):
-		flashlight.visible = not flashlight.visible
 	if event.is_action_pressed("ui_cancel"):
 		Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 	if event is InputEventMouseButton and event.pressed:
 		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+
+func _process(_delta: float) -> void:
+	if Input.is_action_just_pressed("toggle_flashlight"):
+		flashlight.visible = not flashlight.visible
 
 func _physics_process(delta: float) -> void:
 	if not is_on_floor():
