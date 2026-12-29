@@ -2,13 +2,10 @@ extends Node3D
 ## Builds a small playable campsite blockout using primitive geometry.
 ## This is an early greybox scene; final art and assets will replace these shapes.
 
-const PLAYER_GROUP := "player"
-
 var message_label: Label
 var objective_label: Label
 var hint_label: Label
 var opening_trigger: Area3D
-var bracelet_found := false
 
 func _ready() -> void:
 	_build_environment()
@@ -17,9 +14,11 @@ func _ready() -> void:
 	_build_forest_edge()
 	_build_ui()
 	_create_opening_trigger()
-	Input.set_mouse_mode(Input.MOUSE_MODE_CAPTURED)
 	_show_message("Você acorda assustado. O acampamento está silencioso...", 5.0)
 	objective_label.text = "OBJETIVO  •  Saia da barraca e descubra o que aconteceu."
+
+func _is_mobile_target() -> bool:
+	return OS.has_feature("web") or DisplayServer.is_touchscreen_available()
 
 func _build_environment() -> void:
 	var env := WorldEnvironment.new()
@@ -94,39 +93,45 @@ func _build_ui() -> void:
 	add_child(layer)
 	var panel := ColorRect.new()
 	panel.color = Color(0.015, 0.02, 0.025, 0.62)
-	panel.position = Vector2(24, 24)
-	panel.size = Vector2(760, 122)
+	panel.anchor_left = 0.025
+	panel.anchor_top = 0.025
+	panel.anchor_right = 0.975
+	panel.anchor_bottom = 0.19
 	layer.add_child(panel)
 
 	message_label = Label.new()
-	message_label.position = Vector2(42, 35)
-	message_label.size = Vector2(720, 48)
+	message_label.anchor_left = 0.045
+	message_label.anchor_top = 0.045
+	message_label.anchor_right = 0.955
+	message_label.anchor_bottom = 0.105
+	message_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	message_label.add_theme_font_size_override("font_size", 22)
 	message_label.add_theme_color_override("font_color", Color(0.92, 0.91, 0.84))
 	layer.add_child(message_label)
 
 	objective_label = Label.new()
-	objective_label.position = Vector2(42, 83)
-	objective_label.size = Vector2(720, 28)
+	objective_label.anchor_left = 0.045
+	objective_label.anchor_top = 0.115
+	objective_label.anchor_right = 0.955
+	objective_label.anchor_bottom = 0.17
+	objective_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	objective_label.add_theme_font_size_override("font_size", 16)
 	objective_label.add_theme_color_override("font_color", Color(0.75, 0.82, 0.72))
 	layer.add_child(objective_label)
 
 	hint_label = Label.new()
-	hint_label.anchor_left = 0.5
-	hint_label.anchor_top = 1.0
-	hint_label.anchor_right = 0.5
-	hint_label.anchor_bottom = 1.0
-	hint_label.offset_left = -250
-	hint_label.offset_top = -64
-	hint_label.offset_right = 250
-	hint_label.offset_bottom = -24
+	hint_label.anchor_left = 0.25
+	hint_label.anchor_top = 0.78
+	hint_label.anchor_right = 0.75
+	hint_label.anchor_bottom = 0.84
 	hint_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	hint_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	hint_label.add_theme_font_size_override("font_size", 16)
 	hint_label.add_theme_color_override("font_color", Color(0.95, 0.9, 0.75))
 	layer.add_child(hint_label)
-	if OS.has_feature("web"):
-		hint_label.text = "Toque nos controles • Arraste o lado direito para olhar"
+
+	if _is_mobile_target():
+		hint_label.text = "Arraste a área livre à direita para olhar"
 		_build_touch_controls(layer)
 	else:
 		hint_label.text = "WASD mover  •  Mouse olhar  •  Shift correr  •  F lanterna  •  E examinar"
@@ -137,42 +142,61 @@ func _build_touch_controls(layer: CanvasLayer) -> void:
 	controls.mouse_filter = Control.MOUSE_FILTER_PASS
 	layer.add_child(controls)
 
-	_add_touch_button(controls, "▲", "move_forward", Vector2(82, -194))
-	_add_touch_button(controls, "▼", "move_back", Vector2(82, -66))
-	_add_touch_button(controls, "◀", "move_left", Vector2(18, -130))
-	_add_touch_button(controls, "▶", "move_right", Vector2(146, -130))
-	_add_touch_button(controls, "CORRER", "sprint", Vector2(18, -222), Vector2(104, 48))
-	_add_touch_button(controls, "LUZ", "toggle_flashlight", Vector2(-142, -132), Vector2(112, 54), true)
-	_add_touch_button(controls, "OLHAR/EXAMINAR", "interact", Vector2(-170, -66), Vector2(140, 54), true)
+	# Direction pad on the lower-left; buttons can be held together with a look swipe.
+	_add_touch_button(controls, "▲", "move_forward", false, Vector2(0.10, 0.73), Vector2(62, 62))
+	_add_touch_button(controls, "▼", "move_back", false, Vector2(0.10, 0.88), Vector2(62, 62))
+	_add_touch_button(controls, "◀", "move_left", false, Vector2(0.035, 0.805), Vector2(62, 62))
+	_add_touch_button(controls, "▶", "move_right", false, Vector2(0.165, 0.805), Vector2(62, 62))
+	_add_touch_button(controls, "CORRER", "sprint", false, Vector2(0.035, 0.68), Vector2(104, 46))
 
-func _add_touch_button(parent: Control, caption: String, action: String, offset: Vector2, button_size: Vector2 = Vector2(60, 60), right_side: bool = false) -> void:
+	# Action buttons on the lower-right. The open area above them is reserved for camera swipes.
+	_add_touch_button(controls, "LUZ", "toggle_flashlight", true, Vector2(0.80, 0.80), Vector2(78, 58), true)
+	_add_touch_button(controls, "EXAMINAR", "interact", true, Vector2(0.80, 0.90), Vector2(112, 54), true)
+
+func _add_touch_button(parent: Control, caption: String, action: String, right_side: bool, anchor: Vector2, button_size: Vector2, toggle_action: bool = false) -> void:
 	var button := Button.new()
 	button.text = caption
-	button.size = button_size
-	button.anchor_top = 1.0
-	button.anchor_bottom = 1.0
-	if right_side:
-		button.anchor_left = 1.0
-		button.anchor_right = 1.0
-		button.offset_left = offset.x
-		button.offset_right = offset.x + button_size.x
-	else:
-		button.anchor_left = 0.0
-		button.anchor_right = 0.0
-		button.offset_left = offset.x
-		button.offset_right = offset.x + button_size.x
-	button.offset_top = offset.y
-	button.offset_bottom = offset.y + button_size.y
+	button.anchor_left = anchor.x
+	button.anchor_right = anchor.x
+	button.anchor_top = anchor.y
+	button.anchor_bottom = anchor.y
+	button.offset_left = -button_size.x * 0.5
+	button.offset_right = button_size.x * 0.5
+	button.offset_top = -button_size.y * 0.5
+	button.offset_bottom = button_size.y * 0.5
 	button.add_theme_font_size_override("font_size", 16)
-	button.modulate = Color(1, 1, 1, 0.88)
-	button.button_down.connect(_press_touch_action.bind(action))
-	button.button_up.connect(_release_touch_action.bind(action))
+	button.add_theme_color_override("font_color", Color(1, 1, 1, 1))
+	button.add_theme_stylebox_override("normal", _touch_button_style(Color(0.035, 0.055, 0.045, 0.78)))
+	button.add_theme_stylebox_override("pressed", _touch_button_style(Color(0.22, 0.29, 0.19, 0.94)))
+	button.add_theme_stylebox_override("hover", _touch_button_style(Color(0.10, 0.15, 0.11, 0.9)))
+	button.focus_mode = Control.FOCUS_NONE
+	if toggle_action:
+		button.button_up.connect(_tap_touch_action.bind(action))
+	else:
+		button.button_down.connect(_press_touch_action.bind(action))
+		button.button_up.connect(_release_touch_action.bind(action))
 	parent.add_child(button)
+
+func _touch_button_style(fill: Color) -> StyleBoxFlat:
+	var style := StyleBoxFlat.new()
+	style.bg_color = fill
+	style.border_color = Color(0.72, 0.78, 0.68, 0.65)
+	style.set_border_width_all(1)
+	style.set_corner_radius_all(14)
+	style.content_margin_left = 8
+	style.content_margin_right = 8
+	style.content_margin_top = 6
+	style.content_margin_bottom = 6
+	return style
 
 func _press_touch_action(action: String) -> void:
 	Input.action_press(action)
 
 func _release_touch_action(action: String) -> void:
+	Input.action_release(action)
+
+func _tap_touch_action(action: String) -> void:
+	Input.action_press(action)
 	Input.action_release(action)
 
 func _process(_delta: float) -> void:
@@ -200,11 +224,7 @@ func _add_box(node_name: String, pos: Vector3, size: Vector3, color: Color, coll
 	_add_box_rotated(node_name, pos, size, color, rot, collision)
 
 func _add_box_rotated(node_name: String, pos: Vector3, size: Vector3, color: Color, rot: Vector3, collision: bool) -> void:
-	var root: Node3D
-	if collision:
-		root = StaticBody3D.new()
-	else:
-		root = Node3D.new()
+	var root: Node3D = StaticBody3D.new() if collision else Node3D.new()
 	root.name = node_name
 	root.position = pos
 	root.rotation = rot
@@ -276,7 +296,6 @@ func _show_message(message: String, duration: float) -> void:
 	await get_tree().create_timer(duration).timeout
 	if is_instance_valid(message_label) and message_label.text == message:
 		message_label.text = ""
-
 
 func _try_interact() -> void:
 	var camera := get_node_or_null("Player/Camera3D") as Camera3D
