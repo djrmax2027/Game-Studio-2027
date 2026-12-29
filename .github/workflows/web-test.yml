@@ -59,6 +59,14 @@ jobs:
           grep -q 'res://scripts/player_controller.gd' game/scenes/camp_opening.tscn
           grep -q 'name="Web"' game/export_presets.cfg
 
+      - name: Download CC0 Poly Haven PBR textures
+        run: |
+          set -eu
+          python3 game/tools/download_polyhaven_assets.py
+          test -s game/assets/polyhaven/forest_ground/forest_ground_diff.jpg
+          test -s game/assets/polyhaven/mud_forest/mud_forest_diff.jpg
+          test -s game/assets/polyhaven/bark_brown/bark_brown_diff.jpg
+
       - name: Import and validate Godot project
         run: |
           set -eu
