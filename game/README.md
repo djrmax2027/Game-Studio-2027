@@ -1,22 +1,32 @@
 # O Último Acampamento — Projeto Godot
 
-Este diretório contém o projeto inicial do protótipo de **O Último Acampamento**, desenvolvido em Godot 4.x.
+Este diretório contém a primeira cena de abertura em blockout (geometria provisória) do protótipo.
 
-## Abrir o projeto
-1. Baixe ou clone este repositório.
-2. Abra o Godot 4.x.
-3. Selecione **Importar** e escolha o arquivo `game/project.godot`.
-4. Abra o projeto e execute a cena principal com F6/F5 conforme necessário.
+## Abrir
+1. Instale/abra Godot 4.x.
+2. Baixe ou clone o repositório.
+3. No Godot, escolha **Importar** e selecione `game/project.godot`.
+4. Abra o projeto e pressione F6/F5 ou o botão Executar Projeto.
 
-## Controles atuais
-- **WASD** ou setas: movimentar.
+## Controles
+- **WASD / setas:** movimentar.
 - **Mouse:** olhar ao redor.
 - **Shift:** correr.
-- **F:** ligar/desligar a lanterna.
+- **F:** ligar/desligar lanterna.
+- **E:** examinar a pulseira/objeto pessoal no acampamento quando estiver olhando diretamente para ele.
 - **Esc:** liberar o mouse; clique para capturá-lo novamente.
 
-## Estado
-O conteúdo atual é uma base técnica inicial: cena 3D simples, controlador em primeira pessoa e lanterna. Ainda não contém o acampamento, a casa, itens, narrativa interativa ou IA do Curupira. O projeto precisa ser aberto e testado no editor Godot antes de ser considerado executável/validado.
+## O que já foi construído
+- Cena inicial com o jogador começando dentro de uma barraca.
+- Estrutura provisória da barraca e abertura de saída.
+- Acampamento noturno com fogueira apagada, barraca danificada, mochila, roupas e marcas no chão.
+- Pequena borda de floresta com troncos e copas.
+- Mensagens de abertura, objetivo inicial e gatilho ao sair da barraca.
+- Objeto pessoal do amigo para investigar com E.
+- Controlador em primeira pessoa e lanterna.
 
-## Planejamento
-Consulte `../docs/PROTOTYPE_PLAN.md` para o escopo consolidado, fluxo de 10–15 minutos e critérios de aceite. Consulte também `../docs/PROTOTYPE_TASKS.md` para a lista de implementação.
+## Limites desta versão
+É um **blockout jogável em desenvolvimento**, não uma versão final. Ainda faltam o modelo final do protagonista, animações, áudio, assets de qualidade, sistema completo de interação, bateria, inventário, casa abandonada, Curupira com IA e sequência narrativa completa. O amuleto continua sendo um objeto familiar de proteção: ajuda o menino naquela noite, mas não o torna invencível.
+
+## Validação
+Os arquivos foram adicionados ao GitHub, mas ainda precisam ser abertos e executados no Godot 4.x para confirmar importação, sintaxe, colisões e controles no computador.
