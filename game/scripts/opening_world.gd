@@ -10,6 +10,7 @@ var hint_label: Label
 var opening_trigger: Area3D
 var bracelet_found := false
 var _pbr_texture_cache: Dictionary = {}
+var _forest_oak_scene: PackedScene
 
 func _ready() -> void:
 	_build_environment()
@@ -100,9 +101,7 @@ func _build_forest_edge() -> void:
 		var height := rng.randf_range(5.2, 8.6)
 		var radius := rng.randf_range(0.25, 0.43)
 		var bark := Color(0.105, 0.073, 0.049).lerp(Color(0.22, 0.15, 0.095), rng.randf() * 0.75)
-		_add_forest_trunk(i, Vector3(x, 0.0, z), height, radius, bark, rng)
-		_add_forest_crown(i, Vector3(x, height * 0.72, z), rng)
-		_add_forest_roots(i, Vector3(x, 0.0, z), radius, rng)
+		_add_realistic_forest_tree(i, Vector3(x, 0.0, z), height, radius, bark, rng)
 
 	# Foreground and mid-ground vegetation break up the flat ground silhouette.
 	for i in range(115):
@@ -120,6 +119,36 @@ func _build_forest_edge() -> void:
 		if absf(x) < 2.0 and z > -18.0:
 			continue
 		_add_forest_rock("ForestRock_%d" % i, Vector3(x, 0.02, z), rng)
+
+
+func _add_realistic_forest_tree(index: int, base: Vector3, fallback_height: float, radius: float, bark: Color, rng: RandomNumberGenerator) -> void:
+	if _forest_oak_scene == null:
+		_forest_oak_scene = load("res://assets/polyhaven/models/forest_oak/forest_oak.glb") as PackedScene
+	if _forest_oak_scene == null:
+		_add_forest_trunk(index, base, fallback_height, radius, bark, rng)
+		_add_forest_crown(index, base + Vector3(0.0, fallback_height * 0.72, 0.0), rng)
+		_add_forest_roots(index, base, radius, rng)
+		return
+
+	var tree_body := StaticBody3D.new()
+	tree_body.name = "RealisticOak_%02d" % index
+	tree_body.position = base
+	tree_body.rotation.y = rng.randf_range(0.0, TAU)
+	var tree := _forest_oak_scene.instantiate() as Node3D
+	if tree == null:
+		tree_body.queue_free()
+		return
+	var size := rng.randf_range(0.82, 1.18)
+	tree.scale = Vector3.ONE * size
+	tree_body.add_child(tree)
+	var collision := CollisionShape3D.new()
+	var shape := CylinderShape3D.new()
+	shape.radius = radius * 1.15
+	shape.height = fallback_height * size
+	collision.shape = shape
+	collision.position.y = fallback_height * size * 0.5
+	tree_body.add_child(collision)
+	add_child(tree_body)
 
 
 func _add_polyhaven_stumps(rng: RandomNumberGenerator) -> void:
