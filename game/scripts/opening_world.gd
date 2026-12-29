@@ -61,7 +61,7 @@ func _ready() -> void:
 	objective_label.text = "OBJETIVO  •  Saia da barraca e descubra o que aconteceu."
 
 func _is_mobile_target() -> bool:
-	return OS.has_feature("web") or OS.has_feature("android") or OS.has_feature("ios") or DisplayServer.is_touchscreen_available()
+	return OS.has_feature("android") or OS.has_feature("ios") or DisplayServer.is_touchscreen_available()
 
 func _build_environment() -> void:
 	var env := WorldEnvironment.new()
