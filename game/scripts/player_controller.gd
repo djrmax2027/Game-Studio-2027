@@ -12,6 +12,7 @@ extends CharacterBody3D
 var camera_pitch: float = 0.0
 
 func _ready() -> void:
+	_create_flashlight_beam()
 	if not OS.has_feature("web"):
 		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 
@@ -45,6 +46,9 @@ func _unhandled_input(event: InputEvent) -> void:
 func _process(_delta: float) -> void:
 	if Input.is_action_just_pressed("toggle_flashlight"):
 		flashlight.visible = not flashlight.visible
+		var beam := camera.get_node_or_null("FlashlightBeam")
+		if beam:
+			beam.visible = flashlight.visible
 
 func _physics_process(delta: float) -> void:
 	if not is_on_floor():
@@ -62,3 +66,38 @@ func _physics_process(delta: float) -> void:
 		velocity.x = move_toward(velocity.x, 0.0, walk_speed * 6.0 * delta)
 		velocity.z = move_toward(velocity.z, 0.0, walk_speed * 6.0 * delta)
 	move_and_slide()
+
+
+func _create_flashlight_beam() -> void:
+	# A subtle translucent cone makes the light path visible in the air.
+	# Its narrow end starts at the flashlight; it widens farther ahead.
+	var beam := MeshInstance3D.new()
+	beam.name = "FlashlightBeam"
+	var cone := CylinderMesh.new()
+	cone.top_radius = 5.2
+	cone.bottom_radius = 0.025
+	cone.height = 42.0
+	cone.radial_segments = 40
+	cone.rings = 12
+	beam.mesh = cone
+	beam.position = Vector3(0.18, -0.12, -21.0)
+	beam.rotation.x = deg_to_rad(-90.0)
+
+	var shader := Shader.new()
+	shader.code = """
+shader_type spatial;
+render_mode unshaded, blend_mix, depth_draw_never, cull_disabled;
+
+void fragment() {
+	float along_beam = UV.y;
+	float fade_in = smoothstep(0.02, 0.22, along_beam);
+	float fade_out = 1.0 - smoothstep(0.72, 1.0, along_beam);
+	float edge_fade = smoothstep(0.0, 0.18, UV.x) * (1.0 - smoothstep(0.82, 1.0, UV.x));
+	ALBEDO = vec3(1.0, 0.88, 0.66);
+	ALPHA = 0.075 * fade_in * fade_out * max(edge_fade, 0.25);
+}
+"""
+	var material := ShaderMaterial.new()
+	material.shader = shader
+	beam.material_override = material
+	camera.add_child(beam)
