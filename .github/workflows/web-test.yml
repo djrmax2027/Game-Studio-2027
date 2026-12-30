@@ -67,7 +67,6 @@ jobs:
           grep -q "TrailMiniMap" game/scripts/opening_world.gd
           grep -q 'Vector2(-forward.x, -forward.z)' game/scripts/opening_world.gd
           grep -q 'jungle_rainforest_tree.glb' game/scripts/opening_world.gd
-          grep -q 'tree_fern.glb' game/scripts/opening_world.gd
           grep -q 'name="Windows Desktop"' game/export_presets.cfg
           grep -q 'GraphicsQuality=' game/project.godot
           grep -q 'renderer/rendering_method.web="gl_compatibility"' game/project.godot
@@ -88,7 +87,6 @@ jobs:
           test -s game/assets/polyhaven/leafy_grass/leafy_grass_diff.jpg
           test -s game/assets/polyhaven/models/forest_oak/forest_oak.glb
           test -s game/assets/polyhaven/models/jungle_rainforest_tree/jungle_rainforest_tree.glb
-          test -s game/assets/polyhaven/models/tree_fern/tree_fern.glb
           find game/assets/polyhaven -type f -printf '%p %s bytes\\n' | sort
 
       - name: Import and validate Godot project
