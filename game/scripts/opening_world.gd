@@ -152,12 +152,16 @@ func _add_realistic_forest_tree(index: int, base: Vector3, fallback_height: floa
 
 
 func _add_polyhaven_stumps(rng: RandomNumberGenerator) -> void:
-	# One optimized scanned asset, instanced sparingly to keep mobile draw cost controlled.
-	var stump_scene := load("res://assets/polyhaven/models/forest_stump/forest_stump.glb") as PackedScene
-	if stump_scene == null:
-		stump_scene = load("res://assets/polyhaven/models/forest_stump/forest_stump.gltf") as PackedScene
-	if stump_scene == null:
+	# Load the exact format downloaded by the asset pipeline; avoid probing absent files.
+	var stump_path := "res://assets/polyhaven/models/forest_stump/forest_stump.gltf"
+	if not ResourceLoader.exists(stump_path):
+		stump_path = "res://assets/polyhaven/models/forest_stump/forest_stump.glb"
+	if not ResourceLoader.exists(stump_path):
 		push_warning("Scanned stump asset was not found; continuing with the forest blockout.")
+		return
+	var stump_scene := load(stump_path) as PackedScene
+	if stump_scene == null:
+		push_warning("Scanned stump asset could not be imported; continuing with the forest blockout.")
 		return
 	for i in range(5):
 		var stump := stump_scene.instantiate() as Node3D
