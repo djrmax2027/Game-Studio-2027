@@ -1,4 +1,4 @@
-name: Realistic visual and performance validation
+name: Realistic visual, asset and performance validation
 
 on:
   push:
@@ -16,15 +16,16 @@ concurrency:
 jobs:
   validate:
     runs-on: ubuntu-latest
-    timeout-minutes: 25
+    timeout-minutes: 40
     steps:
       - name: Checkout
         uses: actions/checkout@v4
 
-      - name: Install system tools
+      - name: Install build tools
         run: |
+          set -euo pipefail
           sudo apt-get update
-          sudo apt-get install -y wget unzip python3
+          sudo apt-get install -y wget unzip python3 blender
 
       - name: Install Godot 4.4.1 and export templates
         shell: bash
@@ -45,7 +46,25 @@ jobs:
           test -f "$HOME/.local/share/godot/export_templates/${VERSION}.stable/web_nothreads_release.zip"
           "$GODOT_BIN" --version
 
-      - name: Verify project and required scene files
+      - name: Download CC0 textures and tree models from Poly Haven
+        run: |
+          set -euo pipefail
+          python3 game/tools/download_polyhaven_assets.py
+          test -s game/assets/polyhaven/forest_ground/forest_ground_diff.jpg
+          test -s game/assets/polyhaven/mud_forest/mud_forest_diff.jpg
+          test -s game/assets/polyhaven/bark_brown/bark_brown_diff.jpg
+          test -s game/assets/polyhaven/leafy_grass/leafy_grass_diff.jpg
+          find game/assets/polyhaven/models/tree_small_02 -maxdepth 1 -type f | grep -E 'tree_small_02\\.(gltf|glb)$'
+
+      - name: Optimize the scanned tree for real-time rendering
+        run: |
+          set -euo pipefail
+          TREE_SOURCE="$(find game/assets/polyhaven/models/tree_small_02 -maxdepth 1 -type f | grep -E 'tree_small_02\\.(gltf|glb)$' | head -n 1)"
+          test -n "$TREE_SOURCE"
+          blender --background --python game/tools/optimize_tree_asset.py -- --input "$TREE_SOURCE" --output game/assets/polyhaven/models/tree_small_02/tree_small_02_optimized.glb
+          test -s game/assets/polyhaven/models/tree_small_02/tree_small_02_optimized.glb
+
+      - name: Verify project and required visual assets
         run: |
           set -euo pipefail
           test -s game/project.godot
@@ -53,7 +72,9 @@ jobs:
           test -s game/scripts/opening_world.gd
           test -s game/scripts/player_controller.gd
           test -s game/scripts/graphics_quality.gd
-          test -s game/export_presets.cfg
+          test -s game/assets/polyhaven/ASSET_CREDITS.txt
+          grep -q 'tree_small_02_optimized.glb' game/scripts/opening_world.gd
+          grep -q 'Vector2(-forward.x, -forward.z)' game/scripts/opening_world.gd
           python3 --version
 
       - name: Import project and parse scripts
@@ -75,11 +96,12 @@ jobs:
           "$GODOT_BIN" --headless --path game --export-release "Web" build/web/index.html
           test -s game/build/web/index.html
           test -s game/build/web/index.pck
+          find game/build/web -maxdepth 1 -type f -printf '%f %s bytes\\n' | sort
 
-      - name: Upload Web build for review
+      - name: Upload complete Web build for review
         uses: actions/upload-artifact@v4
         with:
-          name: ultimo-acampamento-web-validation
+          name: ultimo-acampamento-web-realistic-assets
           path: game/build/web/
           if-no-files-found: error
-          retention-days: 7
+          retention-days: 14
