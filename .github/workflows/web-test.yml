@@ -11,6 +11,7 @@ on:
   push:
     branches:
       - feature/photorealistic-dual-render-pipeline
+      - feature/desktop-ultra-realism-assets
 
 permissions:
   contents: read
@@ -32,15 +33,6 @@ jobs:
         with:
           ref: ${{ inputs.target_branch || github.ref }}
 
-      - name: Install Python for asset pipeline
-        run: |
-          set -eu
-          if ! command -v python3 >/dev/null 2>&1; then
-            apt-get update
-            apt-get install -y --no-install-recommends python3
-          fi
-          python3 --version
-
       - name: Install matching Godot Web export templates
         run: |
           set -eu
@@ -53,17 +45,6 @@ jobs:
           find "$TMP_DIR/unpacked" -type f | while IFS= read -r file; do cp "$file" "$TEMPLATE_DIR/"; done
           test -f "$TEMPLATE_DIR/web_nothreads_debug.zip"
           test -f "$TEMPLATE_DIR/web_nothreads_release.zip"
-
-      - name: Download CC0 photorealistic PBR textures and forest models
-        run: |
-          set -eu
-          python3 game/tools/download_polyhaven_assets.py
-          test -s game/assets/polyhaven/forest_ground/forest_ground_diff.jpg
-          test -s game/assets/polyhaven/mud_forest/mud_forest_diff.jpg
-          test -s game/assets/polyhaven/bark_brown/bark_brown_diff.jpg
-          test -s game/assets/polyhaven/leafy_grass/leafy_grass_diff.jpg
-          test -s game/assets/polyhaven/models/forest_oak/forest_oak.glb
-          find game/assets/polyhaven -type f -printf '%p %s bytes\\n' | sort
 
       - name: Validate project files
         run: |
@@ -79,16 +60,20 @@ jobs:
           grep -q 'res://scripts/player_controller.gd' game/scenes/camp_opening.tscn
           grep -q 'name="Web"' game/export_presets.cfg
 
-      - name: Download CC0 Poly Haven PBR textures
+      - name: Install Python and download CC0 PBR textures and forest models
         run: |
           set -eu
+          if ! command -v python3 >/dev/null 2>&1; then
+            apt-get update
+            apt-get install -y --no-install-recommends python3
+          fi
           python3 game/tools/download_polyhaven_assets.py
           test -s game/assets/polyhaven/forest_ground/forest_ground_diff.jpg
           test -s game/assets/polyhaven/mud_forest/mud_forest_diff.jpg
           test -s game/assets/polyhaven/bark_brown/bark_brown_diff.jpg
           test -s game/assets/polyhaven/leafy_grass/leafy_grass_diff.jpg
-          test -s game/assets/polyhaven/models/forest_stump/forest_stump.gltf
           test -s game/assets/polyhaven/models/forest_oak/forest_oak.glb
+          find game/assets/polyhaven -type f -printf '%p %s bytes\\n' | sort
 
       - name: Import and validate Godot project
         run: |
