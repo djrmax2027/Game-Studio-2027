@@ -718,8 +718,8 @@ func _try_interact() -> void:
 		if clues_found < 5:
 			objective_label.text = "PISTAS  •  %d/5 encontradas. Siga os objetos deixados na trilha." % clues_found
 			if is_instance_valid(map_label):
-				map_label.text = "MAPA DA TRILHA\\nACAMPAMENTO  ✓\\n       │\\n   PISTAS  %d/5\\n       │\\n   CLAREIRA  X" % clues_found
+				map_label.text = "MAPA DA TRILHA\nACAMPAMENTO  ✓\n       │\n   PISTAS  %d/5\n       │\n   CLAREIRA  X" % clues_found
 		else:
 			objective_label.text = "OBJETIVO  •  Siga as pegadas para dentro da mata."
 			if is_instance_valid(map_label):
-				map_label.text = "MAPA DA TRILHA\\nACAMPAMENTO  ✓\\n       │\\n   PISTAS  5/5 ✓\\n       │\\n   CLAREIRA  ●"
+				map_label.text = "MAPA DA TRILHA\nACAMPAMENTO  ✓\n       │\n   PISTAS  5/5 ✓\n       │\n   CLAREIRA  ●"
