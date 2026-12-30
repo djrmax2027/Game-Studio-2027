@@ -73,8 +73,7 @@ def download_polyhaven_model(asset_id, folder_name, root):
 
 ASSET_MODELS = {"tree_stump_01": "forest_stump"}
 EXTERNAL_MODELS = {
-    "forest_plane_tree": "https://tevy.dev/models/plane-tree/v1/lod0.glb",
-    "forest_tree_fern": "https://tevy.dev/models/tree-fern/v1/lod0.glb",
+    "forest_oak": "https://stuffin3d.com/assets/mediterranean-pedunculate-oak.glb",
 }
 
 
