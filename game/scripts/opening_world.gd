@@ -171,7 +171,7 @@ func _build_forest_edge() -> void:
 		var debris_position := Vector3(rng.randf_range(-48.0, 48.0), 0.025, rng.randf_range(-110.0, -7.0))
 		if absf(debris_position.x) < 5.0 and debris_position.z > -48.0:
 			continue
-		_add_forest_debris("ForestDebris_%03d" % i, debris_position, rng)
+		_build_forest_debris("ForestDebris_%03d" % i, debris_position, rng)
 
 
 func _build_story_trail() -> void:
