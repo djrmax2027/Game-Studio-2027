@@ -74,6 +74,8 @@ def download_polyhaven_model(asset_id, folder_name, root):
 ASSET_MODELS = {"tree_stump_01": "forest_stump"}
 EXTERNAL_MODELS = {
     "forest_oak": "https://stuffin3d.com/assets/mediterranean-pedunculate-oak.glb",
+    "jungle_rainforest_tree": "https://mint.gg/free-3d-models/download/jungle-rainforest-tree.glb",
+    "tree_fern": "https://tevy.dev/models/tree-fern/v1/lod1.glb",
 }
 
 
@@ -101,8 +103,13 @@ def main():
         destination = os.path.join(folder, folder_name + ".glb")
         download(url, destination)
         model_paths[folder_name] = f"res://assets/polyhaven/models/{folder_name}/{folder_name}.glb"
-        manifest.append(f"Stuffin3D Mediterranean Pedunculate Oak | GLB | CC0 | {model_paths[folder_name]}")
-        print("Downloaded realistic tree", destination, os.path.getsize(destination), "bytes")
+        source_label = {
+            "forest_oak": "Stuffin3D Mediterranean Pedunculate Oak",
+            "jungle_rainforest_tree": "Mint Jungle Rainforest Tree (CC0 1.0)",
+            "tree_fern": "tevy Tree Fern LOD1 (CC0 1.0)",
+        }.get(folder_name, folder_name)
+        manifest.append(f"{source_label} | GLB | CC0 | {model_paths[folder_name]}")
+        print("Downloaded licensed model", destination, os.path.getsize(destination), "bytes")
     for asset_id, folder_name in ASSET_MODELS.items():
         model_paths[folder_name] = download_polyhaven_model(asset_id, folder_name, root)
         manifest.append(f"{asset_id} | glTF | 1K/available | CC0 | {model_paths[folder_name]}")
