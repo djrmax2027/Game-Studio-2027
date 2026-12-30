@@ -53,14 +53,19 @@ func _build_environment() -> void:
 	var moon := DirectionalLight3D.new()
 	moon.rotation = Vector3(deg_to_rad(-48), deg_to_rad(-28), 0)
 	moon.light_color = Color(0.48, 0.56, 0.78)
-	moon.light_energy = 0.58
+	moon.light_energy = 0.42
 	moon.shadow_enabled = true
+	moon.shadow_bias = 0.075
+	moon.shadow_normal_bias = 2.0
+	moon.directional_shadow_max_distance = 95.0
+	moon.directional_shadow_mode = DirectionalLight3D.SHADOW_PARALLEL_4_SPLITS
+	moon.directional_shadow_blend_splits = true
 	add_child(moon)
 
 	_add_box("Ground", Vector3(0, -0.35, -70), Vector3(200, 0.6, 190), Color(0.13, 0.15, 0.11), true)
 	var ground_mesh := get_node_or_null("Ground/MeshInstance3D") as MeshInstance3D
 	if ground_mesh:
-		var ground_material := _make_pbr_material("forest_ground", 13.0)
+		var ground_material := _make_pbr_material("forest_ground", 42.0)
 		if ground_material:
 			ground_mesh.material_override = ground_material
 	_build_ground_layers()
@@ -103,7 +108,7 @@ func _build_forest_edge() -> void:
 		var x := rng.randf_range(-88.0, 88.0)
 		var z := rng.randf_range(-145.0, -12.0)
 		# Keep a winding investigation corridor readable, not an empty straight tunnel.
-		if absf(x) < 8.5 and z > -118.0:
+		if absf(x) < 8.5 and z > -54.0:
 			continue
 		var height := rng.randf_range(6.0, 10.0)
 		var radius := rng.randf_range(0.28, 0.52)
@@ -113,7 +118,7 @@ func _build_forest_edge() -> void:
 	for i in range(230):
 		var x := rng.randf_range(-86.0, 86.0)
 		var z := rng.randf_range(-143.0, -8.0)
-		if absf(x) < 7.0 and z > -116.0:
+		if absf(x) < 7.0 and z > -54.0:
 			continue
 		_add_undergrowth("ForestFern_%03d" % i, Vector3(x, -0.02, z), rng)
 
@@ -126,15 +131,15 @@ func _build_forest_edge() -> void:
 
 func _build_story_trail() -> void:
 	# Personal belongings lead the player deeper into the forest.
-	_add_box("FriendPhone", Vector3(5.0, 0.12, -20.0), Vector3(0.22, 0.07, 0.42), Color(0.025, 0.03, 0.035), true)
-	_set_clue("FriendPhone", 1, "O celular de um dos seus amigos. A tela está rachada e há uma última mensagem: 'não siga as luzes'.")
-	_add_box_rotated("FriendJacket", Vector3(-3.8, 0.12, -34.0), Vector3(0.85, 0.12, 0.62), Color(0.22, 0.075, 0.045), Vector3(0.12, 0.3, 0.24), true)
-	_set_clue("FriendJacket", 2, "A jaqueta está rasgada e coberta de barro. Há marcas de mãos no tecido, como se alguém tivesse sido arrastado.")
-	_add_cylinder("FriendCamera", Vector3(4.5, 0.16, -52.0), 0.16, 0.12, Color(0.055, 0.06, 0.055), true)
+	_add_box("FriendPhone", Vector3(4.2, 0.12, -10.5), Vector3(0.22, 0.07, 0.42), Color(0.025, 0.03, 0.035), true)
+	_set_clue("FriendPhone", 1, "O celular de um dos seus amigos. A tela está rachada. A última mensagem diz: 'não siga as luzes'.")
+	_add_box_rotated("FriendJacket", Vector3(-4.1, 0.12, -15.5), Vector3(0.85, 0.12, 0.62), Color(0.22, 0.075, 0.045), Vector3(0.12, 0.3, 0.24), true)
+	_set_clue("FriendJacket", 2, "A jaqueta de um amigo está rasgada e coberta de barro. Há marcas de arrasto no chão.")
+	_add_cylinder("FriendCamera", Vector3(5.8, 0.16, -23.0), 0.16, 0.12, Color(0.055, 0.06, 0.055), true)
 	_set_clue("FriendCamera", 3, "A câmera ainda funciona. A última foto mostra dois olhos brilhando entre as árvores.")
-	_add_box("FriendBackpack", Vector3(-2.5, 0.2, -72.0), Vector3(0.55, 0.38, 0.32), Color(0.08, 0.13, 0.09), true)
-	_set_clue("FriendBackpack", 4, "Dentro da mochila há um mapa rabiscado. Um X marca uma clareira adiante.")
-	_build_corpse(Vector3(1.5, 0.0, -103.0))
+	_add_box("FriendBackpack", Vector3(-3.0, 0.2, -31.0), Vector3(0.55, 0.38, 0.32), Color(0.08, 0.13, 0.09), true)
+	_set_clue("FriendBackpack", 4, "Dentro da mochila há um mapa rabiscado. Um X marca uma clareira próxima.")
+	_build_corpse(Vector3(2.5, 0.0, -43.0))
 
 
 func _set_clue(node_name: String, clue_number: int, clue_text: String) -> void:
@@ -391,18 +396,20 @@ func _build_ground_layers() -> void:
 	# Irregular wet-mud patches break up the single flat green ground surface.
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 19027
-	var mud_material := _make_pbr_material("mud_forest", 3.0)
-	if mud_material == null:
-		return
-	for i in range(9):
+	var mud_material := _make_pbr_material("mud_forest", 2.2)
+	var leaf_litter_material := _make_pbr_material("forest_ground", 5.5)
+	for i in range(34):
 		var patch := MeshInstance3D.new()
-		patch.name = "WetMudPatch_%02d" % i
+		patch.name = "ForestFloorDetail_%02d" % i
 		var plane := PlaneMesh.new()
-		plane.size = Vector2(rng.randf_range(5.0, 10.0), rng.randf_range(3.0, 7.0))
+		plane.size = Vector2(rng.randf_range(3.0, 8.0), rng.randf_range(2.0, 6.0))
 		patch.mesh = plane
-		patch.position = Vector3(rng.randf_range(-13.0, 13.0), -0.035, rng.randf_range(-25.0, 3.0))
+		patch.position = Vector3(rng.randf_range(-22.0, 22.0), -0.035 + float(i) * 0.0002, rng.randf_range(-52.0, 8.0))
 		patch.rotation.y = rng.randf_range(0.0, TAU)
-		patch.material_override = mud_material
+		if i % 3 == 0 and mud_material != null:
+			patch.material_override = mud_material
+		elif leaf_litter_material != null:
+			patch.material_override = leaf_litter_material
 		add_child(patch)
 
 
@@ -480,6 +487,33 @@ func _build_ui() -> void:
 	hint_label.add_theme_font_size_override("font_size", 16)
 	hint_label.add_theme_color_override("font_color", Color(0.95, 0.9, 0.75))
 	layer.add_child(hint_label)
+
+	var map_panel := PanelContainer.new()
+	map_panel.name = "TrailMiniMapPanel"
+	map_panel.anchor_left = 1.0
+	map_panel.anchor_right = 1.0
+	map_panel.offset_left = -236
+	map_panel.offset_right = -22
+	map_panel.offset_top = 24
+	map_panel.offset_bottom = 190
+	var map_style := StyleBoxFlat.new()
+	map_style.bg_color = Color(0.012, 0.022, 0.02, 0.84)
+	map_style.border_color = Color(0.38, 0.46, 0.35, 0.8)
+	map_style.set_border_width_all(1)
+	map_style.set_corner_radius_all(8)
+	map_style.content_margin_left = 12.0
+	map_style.content_margin_right = 12.0
+	map_style.content_margin_top = 9.0
+	map_style.content_margin_bottom = 9.0
+	map_panel.add_theme_stylebox_override("panel", map_style)
+	layer.add_child(map_panel)
+	map_label = Label.new()
+	map_label.name = "TrailMiniMap"
+	map_label.text = "MAPA DA TRILHA\\nVOCÊ  ●\\nACAMPAMENTO  ✓\\nPISTAS  0/5\\nCLAREIRA  ?"
+	map_label.add_theme_font_size_override("font_size", 14)
+	map_label.add_theme_color_override("font_color", Color(0.82, 0.88, 0.77))
+	map_panel.add_child(map_label)
+
 	if OS.has_feature("web"):
 		hint_label.text = "Toque nos controles • Arraste o lado direito para olhar"
 		_build_touch_controls(layer)
@@ -612,8 +646,10 @@ func _create_opening_trigger() -> void:
 
 func _on_tent_exit_entered(body: Node3D) -> void:
 	if body.name == "Player":
-		objective_label.text = "OBJETIVO  •  Investigue o acampamento. Procure pistas."
-		_show_message("Ninguém responde. As barracas estão destruídas... Onde estão todos?", 6.0)
+		objective_label.text = "OBJETIVO  •  Procure os pertences perto do acampamento."
+		if is_instance_valid(map_label):
+			map_label.text = "MAPA DA TRILHA\\nVOCÊ  ●\\nACAMPAMENTO  ✓\\nPISTAS  0/5\\nCLAREIRA  ?"
+		_show_message("Ninguém responde. Há objetos espalhados perto das barracas...", 6.0)
 
 func _add_box(node_name: String, pos: Vector3, size: Vector3, color: Color, collision: bool, rot: Vector3 = Vector3.ZERO) -> void:
 	_add_box_rotated(node_name, pos, size, color, rot, collision)
