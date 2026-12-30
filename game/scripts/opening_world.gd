@@ -203,7 +203,7 @@ func _build_forest_edge() -> void:
 		var z := rng.randf_range(-143.0, -8.0)
 		if absf(x) < 7.0 and z > -54.0:
 			continue
-		_add_undergrowth("ForestFern_%03d" % i, Vector3(x, -0.02, z), rng)
+		_add_realistic_forest_fern("ForestFern_%03d" % i, Vector3(x, -0.02, z), rng)
 
 	_add_polyhaven_stumps(rng)
 	for i in range(105):
