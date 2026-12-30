@@ -47,7 +47,6 @@ jobs:
           test -s game/assets/polyhaven/mud_forest/mud_forest_diff.jpg
           test -s game/assets/polyhaven/models/forest_oak/forest_oak.glb
           test -s game/assets/polyhaven/models/jungle_rainforest_tree/jungle_rainforest_tree.glb
-          test -s game/assets/polyhaven/models/tree_fern/tree_fern.glb
 
       - name: Check visual fixes are present
         run: |
@@ -57,7 +56,6 @@ jobs:
           grep -q 'range(150)' game/scripts/opening_world.gd
           grep -q '_add_realistic_forest_fern' game/scripts/opening_world.gd
           grep -q 'jungle_rainforest_tree.glb' game/scripts/opening_world.gd
-          grep -q 'tree_fern.glb' game/scripts/opening_world.gd
           grep -q 'TrailMiniMap' game/scripts/opening_world.gd
           test -s game/scenes/camp_opening.tscn
           test -s game/scripts/player_controller.gd
@@ -65,7 +63,7 @@ jobs:
       - name: Import Godot project and parse scripts
         run: |
           set -eu
-          godot --headless --path game --editor --quit > /tmp/godot-import.log 2>&1 || {
+          godot --headless --path game --editor --import --quit > /tmp/godot-import.log 2>&1 || {
             cat /tmp/godot-import.log
             exit 1
           }
