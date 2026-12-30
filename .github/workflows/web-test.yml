@@ -6,7 +6,7 @@ on:
       target_branch:
         description: "Branch to validate and publish"
         required: true
-        default: "feature/photorealistic-dual-render-pipeline"
+        default: "feature/desktop-ultra-realism-assets"
         type: string
   push:
     branches:
@@ -55,6 +55,14 @@ jobs:
           test -s game/scripts/opening_world.gd
           test -s game/scripts/player_controller.gd
           test -s game/scripts/graphics_quality.gd
+          test -s docs/visual-bible/VISUAL_BIBLE.md
+          test -s docs/visual-bible/ASSET_PIPELINE.md
+          test -s docs/visual-bible/ASSET_CATALOG.csv
+          test -s docs/visual-bible/MINIMAP_SPEC.md
+          test -s game/assets/ASSET_LIBRARY_README.md
+          grep -q "H-001" docs/visual-bible/ASSET_CATALOG.csv
+          grep -q "F-008" docs/visual-bible/ASSET_CATALOG.csv
+          grep -q "TrailMiniMap" game/scripts/opening_world.gd
           grep -q 'GraphicsQuality=' game/project.godot
           grep -q 'renderer/rendering_method.web="gl_compatibility"' game/project.godot
           grep -q 'res://scripts/player_controller.gd' game/scenes/camp_opening.tscn
