@@ -750,7 +750,10 @@ func _apply_pbr_maps(material: StandardMaterial3D, asset_name: String, tiling: f
 func _cached_pbr_texture(path: String) -> Texture2D:
 	if _pbr_texture_cache.has(path):
 		return _pbr_texture_cache[path] as Texture2D
-	var texture := load(path) as Texture2D
+	# PBR maps are optional during development; never emit runtime errors for absent downloads.
+	var texture: Texture2D = null
+	if ResourceLoader.exists(path):
+		texture = load(path) as Texture2D
 	_pbr_texture_cache[path] = texture
 	return texture
 
