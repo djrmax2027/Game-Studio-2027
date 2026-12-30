@@ -10,7 +10,8 @@ var hint_label: Label
 var opening_trigger: Area3D
 var bracelet_found := false
 var _pbr_texture_cache: Dictionary = {}
-var _forest_oak_scene: PackedScene
+var _forest_tree_scene: PackedScene
+var _forest_fern_scene: PackedScene
 
 func _ready() -> void:
 	_build_environment()
@@ -104,12 +105,13 @@ func _build_forest_edge() -> void:
 		_add_realistic_forest_tree(i, Vector3(x, 0.0, z), height, radius, bark, rng)
 
 	# Foreground and mid-ground vegetation break up the flat ground silhouette.
-	for i in range(115):
+	_forest_fern_scene = load("res://assets/polyhaven/models/forest_tree_fern/forest_tree_fern.glb") as PackedScene
+	for i in range(72):
 		var x := rng.randf_range(-17.0, 17.0)
 		var z := rng.randf_range(-34.0, -5.0)
 		if absf(x) < 2.0 and z > -18.0:
 			continue
-		_add_undergrowth("Fern_%d" % i, Vector3(x, -0.02, z), rng)
+		_add_realistic_forest_fern("RealFern_%d" % i, Vector3(x, -0.02, z), rng)
 
 	_add_polyhaven_stumps(rng)
 
@@ -122,33 +124,50 @@ func _build_forest_edge() -> void:
 
 
 func _add_realistic_forest_tree(index: int, base: Vector3, fallback_height: float, radius: float, bark: Color, rng: RandomNumberGenerator) -> void:
-	if _forest_oak_scene == null:
-		_forest_oak_scene = load("res://assets/polyhaven/models/forest_oak/forest_oak.glb") as PackedScene
-	if _forest_oak_scene == null:
+	if _forest_tree_scene == null:
+		_forest_tree_scene = load("res://assets/polyhaven/models/forest_plane_tree/forest_plane_tree.glb") as PackedScene
+	if _forest_tree_scene == null:
 		_add_forest_trunk(index, base, fallback_height, radius, bark, rng)
 		_add_forest_crown(index, base + Vector3(0.0, fallback_height * 0.72, 0.0), rng)
 		_add_forest_roots(index, base, radius, rng)
 		return
 
 	var tree_body := StaticBody3D.new()
-	tree_body.name = "RealisticOak_%02d" % index
+	tree_body.name = "PhotorealisticForestTree_%02d" % index
 	tree_body.position = base
 	tree_body.rotation.y = rng.randf_range(0.0, TAU)
-	var tree := _forest_oak_scene.instantiate() as Node3D
+	var tree := _forest_tree_scene.instantiate() as Node3D
 	if tree == null:
 		tree_body.queue_free()
 		return
-	var size := rng.randf_range(0.82, 1.18)
+	# Source model is 22.46 m tall. Normalize it to the designed forest height.
+	var size := fallback_height / 22.46 * rng.randf_range(0.94, 1.06)
 	tree.scale = Vector3.ONE * size
 	tree_body.add_child(tree)
 	var collision := CollisionShape3D.new()
 	var shape := CylinderShape3D.new()
 	shape.radius = radius * 1.15
-	shape.height = fallback_height * size
+	shape.height = fallback_height * 1.06
 	collision.shape = shape
-	collision.position.y = fallback_height * size * 0.5
+	collision.position.y = fallback_height * 0.53
 	tree_body.add_child(collision)
 	add_child(tree_body)
+
+
+func _add_realistic_forest_fern(node_name: String, position: Vector3, rng: RandomNumberGenerator) -> void:
+	if _forest_fern_scene == null:
+		_add_undergrowth(node_name, position, rng)
+		return
+	var fern := _forest_fern_scene.instantiate() as Node3D
+	if fern == null:
+		_add_undergrowth(node_name, position, rng)
+		return
+	fern.name = node_name
+	fern.position = position
+	fern.rotation.y = rng.randf_range(0.0, TAU)
+	var size := rng.randf_range(0.48, 0.78)
+	fern.scale = Vector3.ONE * size
+	add_child(fern)
 
 
 func _add_polyhaven_stumps(rng: RandomNumberGenerator) -> void:
