@@ -185,11 +185,8 @@ func _build_forest_edge() -> void:
 	# missing import silently pass as a successful "realism" build.
 	_forest_tree_scene = load("res://assets/polyhaven/models/forest_oak/forest_oak.glb") as PackedScene
 	_forest_rainforest_scene = load("res://assets/polyhaven/models/jungle_rainforest_tree/jungle_rainforest_tree.glb") as PackedScene
-	_forest_fern_scene = load("res://assets/polyhaven/models/tree_fern/tree_fern.glb") as PackedScene
 	if _forest_tree_scene == null and _forest_rainforest_scene == null:
 		push_error("VISUAL ASSET FAILURE: no imported tree mesh is available.")
-	if _forest_fern_scene == null:
-		push_error("VISUAL ASSET FAILURE: imported tree fern mesh is unavailable.")
 
 	# Large playable forest: a wide clearing and multiple dense tree belts.
 	var rng := RandomNumberGenerator.new()
@@ -515,8 +512,6 @@ func _add_realistic_forest_tree(index: int, base: Vector3, fallback_height: floa
 
 
 func _add_realistic_forest_fern(node_name: String, position: Vector3, rng: RandomNumberGenerator) -> void:
-	if _forest_fern_scene == null and ResourceLoader.exists("res://assets/polyhaven/models/tree_fern/tree_fern.glb"):
-		_forest_fern_scene = load("res://assets/polyhaven/models/tree_fern/tree_fern.glb") as PackedScene
 	if _forest_fern_scene == null:
 		_add_undergrowth(node_name, position, rng)
 		return
