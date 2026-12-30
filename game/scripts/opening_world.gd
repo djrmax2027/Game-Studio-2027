@@ -424,43 +424,6 @@ func _set_clue(node_name: String, clue_number: int, clue_text: String) -> void:
 		clue.set_meta("interaction_text", clue_text)
 
 
-func _build_corpse(position: Vector3) -> void:
-	var body := StaticBody3D.new()
-	body.name = "LostFriendBody"
-	body.position = position
-	body.rotation.y = 0.8
-	add_child(body)
-	var torso := MeshInstance3D.new()
-	var torso_mesh := CapsuleMesh.new()
-	torso_mesh.radius = 0.28
-	torso_mesh.height = 1.15
-	torso.mesh = torso_mesh
-	torso.position = Vector3(0.0, 0.25, 0.0)
-	torso.rotation.z = deg_to_rad(78.0)
-	var cloth := StandardMaterial3D.new()
-	cloth.albedo_color = Color(0.12, 0.045, 0.035)
-	cloth.roughness = 1.0
-	torso.material_override = cloth
-	body.add_child(torso)
-	var head := MeshInstance3D.new()
-	var head_mesh := SphereMesh.new()
-	head_mesh.radius = 0.22
-	head_mesh.height = 0.44
-	head.mesh = head_mesh
-	head.position = Vector3(0.48, 0.18, 0.0)
-	head.material_override = cloth
-	body.add_child(head)
-	var collision := CollisionShape3D.new()
-	var shape := SphereShape3D.new()
-	shape.radius = 0.85
-	collision.shape = shape
-	collision.position = Vector3(0.0, 0.3, 0.0)
-	body.add_child(collision)
-	body.add_to_group("interactable")
-	body.set_meta("clue_number", 5)
-	body.set_meta("interaction_text", "É um dos seus amigos. Você reconhece a pulseira. Há pegadas pequenas ao redor do corpo... e algo observava daqui.")
-
-
 func _add_realistic_forest_tree(index: int, base: Vector3, fallback_height: float, radius: float, bark: Color, rng: RandomNumberGenerator) -> void:
 	if _forest_tree_scene == null:
 		_forest_tree_scene = load("res://assets/polyhaven/models/forest_oak/forest_oak.glb") as PackedScene
