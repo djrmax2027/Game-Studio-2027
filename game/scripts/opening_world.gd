@@ -181,6 +181,16 @@ func _build_campsite() -> void:
 	_add_box("DragMarkB", Vector3(6.0, 0.025, -7.2), Vector3(0.16, 0.035, 1.8), Color(0.035, 0.04, 0.03), false, Vector3(0, 0.55, 0))
 
 func _build_forest_edge() -> void:
+	# Load the real environment meshes before populating the scene. Never let a
+	# missing import silently pass as a successful "realism" build.
+	_forest_tree_scene = load("res://assets/polyhaven/models/forest_oak/forest_oak.glb") as PackedScene
+	_forest_rainforest_scene = load("res://assets/polyhaven/models/jungle_rainforest_tree/jungle_rainforest_tree.glb") as PackedScene
+	_forest_fern_scene = load("res://assets/polyhaven/models/tree_fern/tree_fern.glb") as PackedScene
+	if _forest_tree_scene == null and _forest_rainforest_scene == null:
+		push_error("VISUAL ASSET FAILURE: no imported tree mesh is available.")
+	if _forest_fern_scene == null:
+		push_error("VISUAL ASSET FAILURE: imported tree fern mesh is unavailable.")
+
 	# Large playable forest: a wide clearing and multiple dense tree belts.
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 80421
