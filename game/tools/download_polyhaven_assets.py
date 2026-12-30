@@ -117,7 +117,9 @@ def main():
     with open(os.path.join(root, "ASSET_CREDITS.txt"), "w", encoding="utf-8") as credits:
         credits.write("PBR textures: Poly Haven (https://polyhaven.com), CC0.\n")
         credits.write("Assets: forrest_ground_01, mud_forest, bark_brown_01.\n")
-        credits.write("Tree and fern models: tevy.dev, CC0 1.0.\n")
+        credits.write("Jungle Rainforest Tree: Mint, CC0 1.0.\n")
+        credits.write("Tree Fern LOD1: tevy.dev, CC0 1.0.\n")
+        credits.write("Mediterranean Pedunculate Oak: Stuffin3D source; retain source license with asset.\n")
         credits.write("Downloaded at 1K JPG resolution for mobile-friendly rendering.\n")
         credits.write("\n".join(manifest) + "\n")
     print("Poly Haven PBR texture download completed.")
