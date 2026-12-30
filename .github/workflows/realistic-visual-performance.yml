@@ -54,12 +54,12 @@ jobs:
           test -s game/assets/polyhaven/mud_forest/mud_forest_diff.jpg
           test -s game/assets/polyhaven/bark_brown/bark_brown_diff.jpg
           test -s game/assets/polyhaven/leafy_grass/leafy_grass_diff.jpg
-          find game/assets/polyhaven/models/tree_small_02 -maxdepth 1 -type f | grep -E 'tree_small_02\\.(gltf|glb)$'
+          find game/assets/polyhaven/models/tree_small_02 -maxdepth 1 -type f | grep -E 'tree_small_02\.(gltf|glb)$'
 
       - name: Optimize the scanned tree for real-time rendering
         run: |
           set -euo pipefail
-          TREE_SOURCE="$(find game/assets/polyhaven/models/tree_small_02 -maxdepth 1 -type f | grep -E 'tree_small_02\\.(gltf|glb)$' | head -n 1)"
+          TREE_SOURCE="$(find game/assets/polyhaven/models/tree_small_02 -maxdepth 1 -type f | grep -E 'tree_small_02\.(gltf|glb)$' | head -n 1)"
           test -n "$TREE_SOURCE"
           blender --background --python game/tools/optimize_tree_asset.py -- --input "$TREE_SOURCE" --output game/assets/polyhaven/models/tree_small_02/tree_small_02_optimized.glb
           test -s game/assets/polyhaven/models/tree_small_02/tree_small_02_optimized.glb
@@ -96,7 +96,7 @@ jobs:
           "$GODOT_BIN" --headless --path game --export-release "Web" build/web/index.html
           test -s game/build/web/index.html
           test -s game/build/web/index.pck
-          find game/build/web -maxdepth 1 -type f -printf '%f %s bytes\\n' | sort
+          find game/build/web -maxdepth 1 -type f -printf '%f %s bytes\n' | sort
 
       - name: Upload complete Web build for review
         uses: actions/upload-artifact@v4
