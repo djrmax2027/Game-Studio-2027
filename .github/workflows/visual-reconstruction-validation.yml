@@ -1,0 +1,85 @@
+name: Visual reconstruction and gameplay validation
+
+on:
+  push:
+    branches:
+      - feature/desktop-ultra-realism-assets
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: visual-reconstruction-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    container:
+      image: barichello/godot-ci:4.4.1
+    steps:
+      - name: Checkout visual reconstruction branch
+        uses: actions/checkout@v4
+
+      - name: Install matching Godot export templates
+        run: |
+          set -eu
+          VERSION="4.4.1"
+          DEST="$HOME/.local/share/godot/export_templates/${VERSION}.stable"
+          TMP="$(mktemp -d)"
+          mkdir -p "$DEST"
+          wget -q "https://github.com/godotengine/godot/releases/download/${VERSION}-stable/Godot_v${VERSION}-stable_export_templates.tpz" -O "$TMP/templates.tpz"
+          unzip -q "$TMP/templates.tpz" -d "$TMP/unpacked"
+          find "$TMP/unpacked" -type f -exec cp {} "$DEST/" \;
+          test -f "$DEST/web_nothreads_debug.zip"
+          test -f "$DEST/web_nothreads_release.zip"
+
+      - name: Download licensed environment assets
+        run: |
+          set -eu
+          python3 game/tools/download_polyhaven_assets.py
+          test -s game/assets/polyhaven/forest_ground/forest_ground_diff.jpg
+          test -s game/assets/polyhaven/mud_forest/mud_forest_diff.jpg
+          test -s game/assets/polyhaven/models/forest_oak/forest_oak.glb
+
+      - name: Check visual fixes are present
+        run: |
+          set -eu
+          grep -q 'Vector2(forward.x, -forward.z)' game/scripts/opening_world.gd
+          grep -q '_make_ground_fallback_material' game/scripts/opening_world.gd
+          grep -q 'range(320)' game/scripts/opening_world.gd
+          grep -q 'TrailMiniMap' game/scripts/opening_world.gd
+          test -s game/scenes/camp_opening.tscn
+          test -s game/scripts/player_controller.gd
+
+      - name: Import Godot project and parse scripts
+        run: |
+          set -eu
+          godot --headless --path game --editor --quit > /tmp/godot-import.log 2>&1 || {
+            cat /tmp/godot-import.log
+            exit 1
+          }
+          cat /tmp/godot-import.log
+          if grep -E 'SCRIPT ERROR:|Parse Error:|Failed to load script' /tmp/godot-import.log; then
+            exit 1
+          fi
+
+      - name: Run opening scene smoke test
+        run: |
+          set -eu
+          godot --headless --path game --quit-after 8 > /tmp/godot-runtime.log 2>&1 || {
+            cat /tmp/godot-runtime.log
+            exit 1
+          }
+          cat /tmp/godot-runtime.log
+          if grep -E 'SCRIPT ERROR:|Parse Error:|Failed to load script|ERROR:' /tmp/godot-runtime.log; then
+            exit 1
+          fi
+
+      - name: Export browser build
+        run: |
+          set -eu
+          mkdir -p game/build/web
+          godot --headless --path game --export-release "Web" build/web/index.html
+          test -s game/build/web/index.html
