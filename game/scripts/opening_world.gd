@@ -571,7 +571,7 @@ func _process(_delta: float) -> void:
 func _create_corpse_zone() -> void:
 	corpse_zone = Area3D.new()
 	corpse_zone.name = "CurupiraAppearanceTrigger"
-	corpse_zone.position = Vector3(1.5, 1.0, -99.0)
+	corpse_zone.position = Vector3(2.5, 1.0, -39.0)
 	var shape := SphereShape3D.new()
 	shape.radius = 7.0
 	var collision := CollisionShape3D.new()
@@ -593,7 +593,7 @@ func _on_corpse_zone_entered(body: Node3D) -> void:
 func _show_curupira_figure() -> void:
 	var figure := Node3D.new()
 	figure.name = "CurupiraVulto"
-	figure.position = Vector3(5.0, 0.0, -111.0)
+	figure.position = Vector3(6.0, 0.0, -51.0)
 	figure.rotation.y = PI
 	add_child(figure)
 	var shadow_material := StandardMaterial3D.new()
