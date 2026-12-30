@@ -804,6 +804,19 @@ func _build_ui() -> void:
 	hint_label.add_theme_color_override("font_color", Color(0.95, 0.9, 0.75))
 	layer.add_child(hint_label)
 
+	var asset_credit := Label.new()
+	asset_credit.name = "AssetCredits"
+	asset_credit.text = "TEXTURAS E MODELOS CC0: POLY HAVEN"
+	asset_credit.anchor_top = 1.0
+	asset_credit.anchor_bottom = 1.0
+	asset_credit.offset_left = 24
+	asset_credit.offset_top = -24
+	asset_credit.offset_right = 310
+	asset_credit.offset_bottom = -6
+	asset_credit.add_theme_font_size_override("font_size", 10)
+	asset_credit.add_theme_color_override("font_color", Color(0.68, 0.75, 0.64, 0.78))
+	layer.add_child(asset_credit)
+
 	var map_panel := PanelContainer.new()
 	map_panel.name = "TrailMiniMapPanel"
 	map_panel.anchor_left = 1.0
