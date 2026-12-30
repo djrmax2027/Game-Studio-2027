@@ -7,6 +7,7 @@ const PLAYER_GROUP := "player"
 var message_label: Label
 var objective_label: Label
 var hint_label: Label
+var map_label: Label
 var opening_trigger: Area3D
 var bracelet_found := false
 var _pbr_texture_cache: Dictionary = {}
@@ -716,5 +717,9 @@ func _try_interact() -> void:
 		message_label.text = clue_text
 		if clues_found < 5:
 			objective_label.text = "PISTAS  •  %d/5 encontradas. Siga os objetos deixados na trilha." % clues_found
+			if is_instance_valid(map_label):
+				map_label.text = "MAPA DA TRILHA\\nACAMPAMENTO  ✓\\n       │\\n   PISTAS  %d/5\\n       │\\n   CLAREIRA  X" % clues_found
 		else:
 			objective_label.text = "OBJETIVO  •  Siga as pegadas para dentro da mata."
+			if is_instance_valid(map_label):
+				map_label.text = "MAPA DA TRILHA\\nACAMPAMENTO  ✓\\n       │\\n   PISTAS  5/5 ✓\\n       │\\n   CLAREIRA  ●"
