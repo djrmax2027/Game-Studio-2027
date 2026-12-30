@@ -12,6 +12,7 @@ var opening_trigger: Area3D
 var bracelet_found := false
 var _pbr_texture_cache: Dictionary = {}
 var _forest_tree_scene: PackedScene
+var _forest_fern_scene: PackedScene
 var clues_found := 0
 var curupira_shown := false
 var corpse_zone: Area3D
