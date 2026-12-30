@@ -11,15 +11,19 @@ var opening_trigger: Area3D
 var bracelet_found := false
 var _pbr_texture_cache: Dictionary = {}
 var _forest_tree_scene: PackedScene
-var _forest_fern_scene: PackedScene
+var clues_found := 0
+var curupira_shown := false
+var corpse_zone: Area3D
 
 func _ready() -> void:
 	_build_environment()
 	_build_tent()
 	_build_campsite()
 	_build_forest_edge()
+	_build_story_trail()
 	_build_ui()
 	_create_opening_trigger()
+	_create_corpse_zone()
 	Input.set_mouse_mode(Input.MOUSE_MODE_CAPTURED)
 	_show_message("Você acorda assustado. O acampamento está silencioso...", 5.0)
 	objective_label.text = "OBJETIVO  •  Saia da barraca e descubra o que aconteceu."
@@ -51,7 +55,7 @@ func _build_environment() -> void:
 	moon.shadow_enabled = true
 	add_child(moon)
 
-	_add_box("Ground", Vector3(0, -0.35, -5), Vector3(64, 0.6, 64), Color(0.13, 0.15, 0.11), true)
+	_add_box("Ground", Vector3(0, -0.35, -70), Vector3(200, 0.6, 190), Color(0.13, 0.15, 0.11), true)
 	var ground_mesh := get_node_or_null("Ground/MeshInstance3D") as MeshInstance3D
 	if ground_mesh:
 		var ground_material := _make_pbr_material("forest_ground", 13.0)
@@ -90,42 +94,95 @@ func _build_campsite() -> void:
 	_add_box("DragMarkB", Vector3(6.0, 0.025, -7.2), Vector3(0.16, 0.035, 1.8), Color(0.035, 0.04, 0.03), false, Vector3(0, 0.55, 0))
 
 func _build_forest_edge() -> void:
-	# Layered procedural forest: irregular trunks, exposed roots, branches,
-	# overlapping crowns, rocks and low vegetation. Kept lightweight for Web/mobile.
+	# Large playable forest: a wide clearing and multiple dense tree belts.
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 80421
-	for i in range(42):
-		var x := float((i * 17) % 37) - 18.0 + rng.randf_range(-1.1, 1.1)
-		var z := -11.0 - float((i * 13) % 31) + rng.randf_range(-1.2, 1.2)
-		if absf(x) < 2.5 and z > -19.0:
+	for i in range(150):
+		var x := rng.randf_range(-88.0, 88.0)
+		var z := rng.randf_range(-145.0, -12.0)
+		# Keep a winding investigation corridor readable, not an empty straight tunnel.
+		if absf(x) < 8.5 and z > -118.0:
 			continue
-		var height := rng.randf_range(5.2, 8.6)
-		var radius := rng.randf_range(0.25, 0.43)
+		var height := rng.randf_range(6.0, 10.0)
+		var radius := rng.randf_range(0.28, 0.52)
 		var bark := Color(0.105, 0.073, 0.049).lerp(Color(0.22, 0.15, 0.095), rng.randf() * 0.75)
 		_add_realistic_forest_tree(i, Vector3(x, 0.0, z), height, radius, bark, rng)
 
-	# Foreground and mid-ground vegetation break up the flat ground silhouette.
-	_forest_fern_scene = load("res://assets/polyhaven/models/forest_tree_fern/forest_tree_fern.glb") as PackedScene
-	for i in range(72):
-		var x := rng.randf_range(-17.0, 17.0)
-		var z := rng.randf_range(-34.0, -5.0)
-		if absf(x) < 2.0 and z > -18.0:
+	for i in range(230):
+		var x := rng.randf_range(-86.0, 86.0)
+		var z := rng.randf_range(-143.0, -8.0)
+		if absf(x) < 7.0 and z > -116.0:
 			continue
-		_add_realistic_forest_fern("RealFern_%d" % i, Vector3(x, -0.02, z), rng)
+		_add_undergrowth("ForestFern_%03d" % i, Vector3(x, -0.02, z), rng)
 
 	_add_polyhaven_stumps(rng)
+	for i in range(65):
+		var x := rng.randf_range(-82.0, 82.0)
+		var z := rng.randf_range(-140.0, -10.0)
+		_add_forest_rock("ForestRock_%03d" % i, Vector3(x, 0.02, z), rng)
 
-	for i in range(24):
-		var x := rng.randf_range(-15.0, 15.0)
-		var z := rng.randf_range(-31.0, -7.0)
-		if absf(x) < 2.0 and z > -18.0:
-			continue
-		_add_forest_rock("ForestRock_%d" % i, Vector3(x, 0.02, z), rng)
+
+func _build_story_trail() -> void:
+	# Personal belongings lead the player deeper into the forest.
+	_add_box("FriendPhone", Vector3(5.0, 0.12, -20.0), Vector3(0.22, 0.07, 0.42), Color(0.025, 0.03, 0.035), true)
+	_set_clue("FriendPhone", 1, "O celular de um dos seus amigos. A tela está rachada e há uma última mensagem: 'não siga as luzes'.")
+	_add_box_rotated("FriendJacket", Vector3(-3.8, 0.12, -34.0), Vector3(0.85, 0.12, 0.62), Color(0.22, 0.075, 0.045), Vector3(0.12, 0.3, 0.24), true)
+	_set_clue("FriendJacket", 2, "A jaqueta está rasgada e coberta de barro. Há marcas de mãos no tecido, como se alguém tivesse sido arrastado.")
+	_add_cylinder("FriendCamera", Vector3(4.5, 0.16, -52.0), 0.16, 0.12, Color(0.055, 0.06, 0.055), true)
+	_set_clue("FriendCamera", 3, "A câmera ainda funciona. A última foto mostra dois olhos brilhando entre as árvores.")
+	_add_box("FriendBackpack", Vector3(-2.5, 0.2, -72.0), Vector3(0.55, 0.38, 0.32), Color(0.08, 0.13, 0.09), true)
+	_set_clue("FriendBackpack", 4, "Dentro da mochila há um mapa rabiscado. Um X marca uma clareira adiante.")
+	_build_corpse(Vector3(1.5, 0.0, -103.0))
+
+
+func _set_clue(node_name: String, clue_number: int, clue_text: String) -> void:
+	var clue := get_node_or_null(node_name)
+	if clue:
+		clue.add_to_group("interactable")
+		clue.set_meta("clue_number", clue_number)
+		clue.set_meta("interaction_text", clue_text)
+
+
+func _build_corpse(position: Vector3) -> void:
+	var body := StaticBody3D.new()
+	body.name = "LostFriendBody"
+	body.position = position
+	body.rotation.y = 0.8
+	add_child(body)
+	var torso := MeshInstance3D.new()
+	var torso_mesh := CapsuleMesh.new()
+	torso_mesh.radius = 0.28
+	torso_mesh.height = 1.15
+	torso.mesh = torso_mesh
+	torso.position = Vector3(0.0, 0.25, 0.0)
+	torso.rotation.z = deg_to_rad(78.0)
+	var cloth := StandardMaterial3D.new()
+	cloth.albedo_color = Color(0.12, 0.045, 0.035)
+	cloth.roughness = 1.0
+	torso.material_override = cloth
+	body.add_child(torso)
+	var head := MeshInstance3D.new()
+	var head_mesh := SphereMesh.new()
+	head_mesh.radius = 0.22
+	head_mesh.height = 0.44
+	head.mesh = head_mesh
+	head.position = Vector3(0.48, 0.18, 0.0)
+	head.material_override = cloth
+	body.add_child(head)
+	var collision := CollisionShape3D.new()
+	var shape := SphereShape3D.new()
+	shape.radius = 0.85
+	collision.shape = shape
+	collision.position = Vector3(0.0, 0.3, 0.0)
+	body.add_child(collision)
+	body.add_to_group("interactable")
+	body.set_meta("clue_number", 5)
+	body.set_meta("interaction_text", "É um dos seus amigos. Você reconhece a pulseira. Há pegadas pequenas ao redor do corpo... e algo observava daqui.")
 
 
 func _add_realistic_forest_tree(index: int, base: Vector3, fallback_height: float, radius: float, bark: Color, rng: RandomNumberGenerator) -> void:
 	if _forest_tree_scene == null:
-		_forest_tree_scene = load("res://assets/polyhaven/models/forest_plane_tree/forest_plane_tree.glb") as PackedScene
+		_forest_tree_scene = load("res://assets/polyhaven/models/forest_oak/forest_oak.glb") as PackedScene
 	if _forest_tree_scene == null:
 		_add_forest_trunk(index, base, fallback_height, radius, bark, rng)
 		_add_forest_crown(index, base + Vector3(0.0, fallback_height * 0.72, 0.0), rng)
@@ -185,7 +242,7 @@ func _add_polyhaven_stumps(rng: RandomNumberGenerator) -> void:
 	for i in range(5):
 		var stump := stump_scene.instantiate() as Node3D
 		stump.name = "ScannedForestStump_%02d" % i
-		stump.position = Vector3(rng.randf_range(-15.0, 15.0), 0.0, rng.randf_range(-30.0, -9.0))
+		stump.position = Vector3(rng.randf_range(-82.0, 82.0), 0.0, rng.randf_range(-140.0, -12.0))
 		stump.rotation.y = rng.randf_range(0.0, TAU)
 		var size := rng.randf_range(0.72, 1.05)
 		stump.scale = Vector3.ONE * size
@@ -475,6 +532,70 @@ func _process(_delta: float) -> void:
 	if Input.is_action_just_pressed("interact"):
 		_try_interact()
 
+func _create_corpse_zone() -> void:
+	corpse_zone = Area3D.new()
+	corpse_zone.name = "CurupiraAppearanceTrigger"
+	corpse_zone.position = Vector3(1.5, 1.0, -99.0)
+	var shape := SphereShape3D.new()
+	shape.radius = 7.0
+	var collision := CollisionShape3D.new()
+	collision.shape = shape
+	corpse_zone.add_child(collision)
+	corpse_zone.body_entered.connect(_on_corpse_zone_entered)
+	add_child(corpse_zone)
+
+
+func _on_corpse_zone_entered(body: Node3D) -> void:
+	if body.name != "Player" or curupira_shown:
+		return
+	curupira_shown = true
+	_show_curupira_figure()
+	message_label.text = "Você sente que não está sozinho..."
+	objective_label.text = "OBJETIVO  •  Examine o corpo. Depois siga as pegadas para a mata."
+
+
+func _show_curupira_figure() -> void:
+	var figure := Node3D.new()
+	figure.name = "CurupiraVulto"
+	figure.position = Vector3(5.0, 0.0, -111.0)
+	figure.rotation.y = PI
+	add_child(figure)
+	var shadow_material := StandardMaterial3D.new()
+	shadow_material.albedo_color = Color(0.025, 0.012, 0.018)
+	shadow_material.roughness = 1.0
+	var torso := MeshInstance3D.new()
+	var torso_mesh := CapsuleMesh.new()
+	torso_mesh.radius = 0.24
+	torso_mesh.height = 1.25
+	torso.mesh = torso_mesh
+	torso.position.y = 1.0
+	torso.material_override = shadow_material
+	figure.add_child(torso)
+	var head := MeshInstance3D.new()
+	var head_mesh := SphereMesh.new()
+	head_mesh.radius = 0.23
+	head_mesh.height = 0.46
+	head.mesh = head_mesh
+	head.position.y = 1.78
+	head.material_override = shadow_material
+	figure.add_child(head)
+	var eyes := MeshInstance3D.new()
+	var eye_mesh := BoxMesh.new()
+	eye_mesh.size = Vector3(0.18, 0.045, 0.035)
+	eyes.mesh = eye_mesh
+	eyes.position = Vector3(0.0, 1.8, -0.205)
+	var eye_material := StandardMaterial3D.new()
+	eye_material.albedo_color = Color(0.72, 0.08, 0.025)
+	eye_material.emission_enabled = true
+	eye_material.emission = Color(0.5, 0.025, 0.005)
+	eyes.material_override = eye_material
+	figure.add_child(eyes)
+	_show_message("Um rosto entre as árvores... algo correu para a escuridão!", 4.0)
+	await get_tree().create_timer(1.6).timeout
+	if is_instance_valid(figure):
+		figure.queue_free()
+
+
 func _create_opening_trigger() -> void:
 	opening_trigger = Area3D.new()
 	opening_trigger.name = "TentExitTrigger"
@@ -579,7 +700,7 @@ func _try_interact() -> void:
 	if camera == null:
 		return
 	var from := camera.global_position
-	var to := from + (-camera.global_transform.basis.z * 3.0)
+	var to := from + (-camera.global_transform.basis.z * 3.5)
 	var query := PhysicsRayQueryParameters3D.create(from, to)
 	query.exclude = [get_node("Player").get_rid()]
 	var hit := get_world_3d().direct_space_state.intersect_ray(query)
@@ -587,6 +708,13 @@ func _try_interact() -> void:
 		return
 	var target := hit.collider as Node
 	if target != null and target.is_in_group("interactable"):
-		var text := str(target.get_meta("interaction_text", "Você encontrou uma pista."))
-		message_label.text = text
-		objective_label.text = "OBJETIVO  •  Continue investigando o acampamento."
+		var clue_number := int(target.get_meta("clue_number", 0))
+		var clue_text := str(target.get_meta("interaction_text", "Você encontrou uma pista."))
+		if clue_number > 0 and not target.has_meta("already_examined"):
+			target.set_meta("already_examined", true)
+			clues_found += 1
+		message_label.text = clue_text
+		if clues_found < 5:
+			objective_label.text = "PISTAS  •  %d/5 encontradas. Siga os objetos deixados na trilha." % clues_found
+		else:
+			objective_label.text = "OBJETIVO  •  Siga as pegadas para dentro da mata."
