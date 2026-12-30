@@ -35,7 +35,8 @@ class TrailMiniMap extends Control:
 			var gy := origin.y + (8.0 - float(z)) * sz
 			draw_line(Vector2(area.position.x, gy), Vector2(area.end.x, gy), Color(0.12, 0.19, 0.13, 0.3), 1.0)
 		if world != null:
-			for tree_position in world.forest_map_points:
+			var forest_points: Array = world.get("forest_map_points")
+			for tree_position in forest_points:
 				if absf(tree_position.x) <= 30.0 and tree_position.z <= 8.0 and tree_position.z >= -58.0:
 					var tp := Vector2(origin.x + tree_position.x * sx, origin.y + (8.0 - tree_position.z) * sz)
 					draw_circle(tp, 2.0, Color(0.12, 0.30, 0.14, 0.95))
@@ -233,7 +234,15 @@ func _build_backpack_prop(node_name: String, position: Vector3) -> void:
 	var dark := _make_prop_material(Color(0.035, 0.065, 0.045), 1.0)
 	var trim := _make_prop_material(Color(0.19, 0.16, 0.095), 0.9)
 	var metal := _make_prop_material(Color(0.22, 0.23, 0.20), 0.32, 0.7)
-	_prop_part(root, "RoundedMainPack", Vector3(0.58, 0.72, 0.34), Vector3(0, 0.34, 0), fabric, Vector3(deg_to_rad(-5), 0, 0))
+	var pack_shell := MeshInstance3D.new()
+	var pack_mesh := CapsuleMesh.new()
+	pack_mesh.radius = 0.27
+	pack_mesh.height = 0.78
+	pack_shell.mesh = pack_mesh
+	pack_shell.scale = Vector3(1.08, 1.0, 0.62)
+	pack_shell.position = Vector3(0, 0.36, 0)
+	pack_shell.material_override = fabric
+	root.add_child(pack_shell)
 	_prop_part(root, "TopLid", Vector3(0.54, 0.16, 0.36), Vector3(0, 0.72, -0.01), dark)
 	_prop_part(root, "FrontPocket", Vector3(0.43, 0.27, 0.12), Vector3(0, 0.30, -0.22), dark)
 	_prop_part(root, "PocketFlap", Vector3(0.45, 0.09, 0.14), Vector3(0, 0.47, -0.23), trim)
