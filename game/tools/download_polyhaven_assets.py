@@ -73,7 +73,8 @@ def download_polyhaven_model(asset_id, folder_name, root):
 
 ASSET_MODELS = {"tree_stump_01": "forest_stump"}
 EXTERNAL_MODELS = {
-    "forest_oak": "https://stuffin3d.com/assets/mediterranean-pedunculate-oak.glb",
+    "forest_plane_tree": "https://tevy.dev/models/plane-tree/v1/lod0.glb",
+    "forest_tree_fern": "https://tevy.dev/models/tree-fern/v1/lod0.glb",
 }
 
 
@@ -110,6 +111,7 @@ def main():
     with open(os.path.join(root, "ASSET_CREDITS.txt"), "w", encoding="utf-8") as credits:
         credits.write("PBR textures: Poly Haven (https://polyhaven.com), CC0.\n")
         credits.write("Assets: forrest_ground_01, mud_forest, bark_brown_01.\n")
+        credits.write("Tree and fern models: tevy.dev, CC0 1.0.\n")
         credits.write("Downloaded at 1K JPG resolution for mobile-friendly rendering.\n")
         credits.write("\n".join(manifest) + "\n")
     print("Poly Haven PBR texture download completed.")
