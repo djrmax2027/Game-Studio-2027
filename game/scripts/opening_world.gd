@@ -16,6 +16,43 @@ var _forest_fern_scene: PackedScene
 var clues_found := 0
 var curupira_shown := false
 var corpse_zone: Area3D
+var forest_map_points: Array[Vector3] = []
+
+class TrailMiniMap extends Control:
+	var world: Node3D
+	func _process(_delta: float) -> void:
+		queue_redraw()
+	func _draw() -> void:
+		var area := Rect2(Vector2(2, 2), size - Vector2(4, 4))
+		draw_rect(area, Color(0.035, 0.065, 0.045, 0.96), true)
+		var sx := area.size.x / 60.0
+		var sz := area.size.y / 66.0
+		var origin := Vector2(area.position.x + area.size.x * 0.5, area.position.y + 2.0)
+		for x in range(-30, 31, 10):
+			var gx := origin.x + float(x) * sx
+			draw_line(Vector2(gx, area.position.y), Vector2(gx, area.end.y), Color(0.12, 0.19, 0.13, 0.3), 1.0)
+		for z in range(-50, 9, 10):
+			var gy := origin.y + (8.0 - float(z)) * sz
+			draw_line(Vector2(area.position.x, gy), Vector2(area.end.x, gy), Color(0.12, 0.19, 0.13, 0.3), 1.0)
+		if world != null:
+			for tree_position in world.forest_map_points:
+				if absf(tree_position.x) <= 30.0 and tree_position.z <= 8.0 and tree_position.z >= -58.0:
+					var tp := Vector2(origin.x + tree_position.x * sx, origin.y + (8.0 - tree_position.z) * sz)
+					draw_circle(tp, 2.0, Color(0.12, 0.30, 0.14, 0.95))
+			var trail := PackedVector2Array()
+			for p in [Vector3(0,0,1), Vector3(4.2,0,-10.5), Vector3(-4.1,0,-15.5), Vector3(5.8,0,-23), Vector3(-3,0,-31), Vector3(2.5,0,-43)]:
+				trail.append(Vector2(origin.x + p.x * sx, origin.y + (8.0 - p.z) * sz))
+			draw_polyline(trail, Color(0.72, 0.62, 0.35, 0.9), 2.0)
+			var camp := Vector2(origin.x, origin.y + 7.0 * sz)
+			draw_circle(camp, 4.0, Color(0.9, 0.68, 0.22))
+			var body_marker := Vector2(origin.x + 2.5 * sx, origin.y + 51.0 * sz)
+			draw_circle(body_marker, 3.0, Color(0.72, 0.12, 0.08))
+			var player := world.get_node_or_null("Player") as Node3D
+			if player:
+				var pp := Vector2(origin.x + player.global_position.x * sx, origin.y + (8.0 - player.global_position.z) * sz)
+				draw_circle(pp, 5.0, Color(0.12, 0.75, 1.0))
+		draw_rect(area, Color(0.38, 0.48, 0.35, 0.9), false, 1.0)
+
 
 func _ready() -> void:
 	_build_environment()
@@ -104,7 +141,7 @@ func _build_forest_edge() -> void:
 	# Large playable forest: a wide clearing and multiple dense tree belts.
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 80421
-	for i in range(150):
+	for i in range(270):
 		var x := rng.randf_range(-88.0, 88.0)
 		var z := rng.randf_range(-145.0, -12.0)
 		# Keep a winding investigation corridor readable, not an empty straight tunnel.
@@ -113,9 +150,11 @@ func _build_forest_edge() -> void:
 		var height := rng.randf_range(6.0, 10.0)
 		var radius := rng.randf_range(0.28, 0.52)
 		var bark := Color(0.105, 0.073, 0.049).lerp(Color(0.22, 0.15, 0.095), rng.randf() * 0.75)
-		_add_realistic_forest_tree(i, Vector3(x, 0.0, z), height, radius, bark, rng)
+		var tree_position := Vector3(x, 0.0, z)
+		forest_map_points.append(tree_position)
+		_add_realistic_forest_tree(i, tree_position, height, radius, bark, rng)
 
-	for i in range(230):
+	for i in range(760):
 		var x := rng.randf_range(-86.0, 86.0)
 		var z := rng.randf_range(-143.0, -8.0)
 		if absf(x) < 7.0 and z > -54.0:
@@ -123,23 +162,249 @@ func _build_forest_edge() -> void:
 		_add_undergrowth("ForestFern_%03d" % i, Vector3(x, -0.02, z), rng)
 
 	_add_polyhaven_stumps(rng)
-	for i in range(65):
+	for i in range(105):
 		var x := rng.randf_range(-82.0, 82.0)
 		var z := rng.randf_range(-140.0, -10.0)
 		_add_forest_rock("ForestRock_%03d" % i, Vector3(x, 0.02, z), rng)
+	for i in range(190):
+		var debris_position := Vector3(rng.randf_range(-48.0, 48.0), 0.025, rng.randf_range(-110.0, -7.0))
+		if absf(debris_position.x) < 5.0 and debris_position.z > -48.0:
+			continue
+		_add_forest_debris("ForestDebris_%03d" % i, debris_position, rng)
 
 
 func _build_story_trail() -> void:
-	# Personal belongings lead the player deeper into the forest.
-	_add_box("FriendPhone", Vector3(4.2, 0.12, -10.5), Vector3(0.22, 0.07, 0.42), Color(0.025, 0.03, 0.035), true)
+	_build_phone_prop("FriendPhone", Vector3(4.2, 0.08, -10.5))
 	_set_clue("FriendPhone", 1, "O celular de um dos seus amigos. A tela está rachada. A última mensagem diz: 'não siga as luzes'.")
-	_add_box_rotated("FriendJacket", Vector3(-4.1, 0.12, -15.5), Vector3(0.85, 0.12, 0.62), Color(0.22, 0.075, 0.045), Vector3(0.12, 0.3, 0.24), true)
+	_build_jacket_prop("FriendJacket", Vector3(-4.1, 0.08, -15.5))
 	_set_clue("FriendJacket", 2, "A jaqueta de um amigo está rasgada e coberta de barro. Há marcas de arrasto no chão.")
-	_add_cylinder("FriendCamera", Vector3(5.8, 0.16, -23.0), 0.16, 0.12, Color(0.055, 0.06, 0.055), true)
+	_build_camera_prop("FriendCamera", Vector3(5.8, 0.13, -23.0))
 	_set_clue("FriendCamera", 3, "A câmera ainda funciona. A última foto mostra dois olhos brilhando entre as árvores.")
-	_add_box("FriendBackpack", Vector3(-3.0, 0.2, -31.0), Vector3(0.55, 0.38, 0.32), Color(0.08, 0.13, 0.09), true)
+	_build_backpack_prop("FriendBackpack", Vector3(-3.0, 0.08, -31.0))
 	_set_clue("FriendBackpack", 4, "Dentro da mochila há um mapa rabiscado. Um X marca uma clareira próxima.")
 	_build_corpse(Vector3(2.5, 0.0, -43.0))
+
+
+func _make_prop_material(color: Color, roughness: float = 0.85, metallic: float = 0.0) -> StandardMaterial3D:
+	var material := StandardMaterial3D.new()
+	material.albedo_color = color
+	material.roughness = roughness
+	material.metallic = metallic
+	return material
+
+
+func _prop_part(parent: Node3D, part_name: String, dimensions: Vector3, position: Vector3, material: Material, rotation: Vector3 = Vector3.ZERO) -> MeshInstance3D:
+	var part := MeshInstance3D.new()
+	part.name = part_name
+	var mesh := BoxMesh.new()
+	mesh.size = dimensions
+	part.mesh = mesh
+	part.position = position
+	part.rotation = rotation
+	part.material_override = material
+	parent.add_child(part)
+	return part
+
+
+func _build_phone_prop(node_name: String, position: Vector3) -> void:
+	var root := StaticBody3D.new()
+	root.name = node_name
+	root.position = position
+	root.rotation = Vector3(deg_to_rad(8), deg_to_rad(24), deg_to_rad(82))
+	add_child(root)
+	_prop_part(root, "MetalFrame", Vector3(0.115, 0.22, 0.012), Vector3.ZERO, _make_prop_material(Color(0.018, 0.022, 0.025), 0.28, 0.72))
+	_prop_part(root, "DarkGlass", Vector3(0.101, 0.202, 0.004), Vector3(0, 0, -0.009), _make_prop_material(Color(0.012, 0.025, 0.032), 0.12, 0.18))
+	_prop_part(root, "DimScreen", Vector3(0.082, 0.16, 0.002), Vector3(0, 0, -0.012), _make_prop_material(Color(0.12, 0.19, 0.20), 0.2))
+	_prop_part(root, "CrackedGlass", Vector3(0.002, 0.09, 0.002), Vector3(0.025, 0.03, -0.015), _make_prop_material(Color(0.55, 0.65, 0.68), 0.15), Vector3(0, 0, 0.42))
+	var shape := BoxShape3D.new()
+	shape.size = Vector3(0.14, 0.25, 0.04)
+	var collision := CollisionShape3D.new()
+	collision.shape = shape
+	root.add_child(collision)
+
+
+func _build_backpack_prop(node_name: String, position: Vector3) -> void:
+	var root := StaticBody3D.new()
+	root.name = node_name
+	root.position = position
+	root.rotation = Vector3(deg_to_rad(12), deg_to_rad(-28), deg_to_rad(78))
+	add_child(root)
+	var fabric := _make_prop_material(Color(0.075, 0.13, 0.085), 0.98)
+	var dark := _make_prop_material(Color(0.035, 0.065, 0.045), 1.0)
+	var trim := _make_prop_material(Color(0.19, 0.16, 0.095), 0.9)
+	var metal := _make_prop_material(Color(0.22, 0.23, 0.20), 0.32, 0.7)
+	_prop_part(root, "RoundedMainPack", Vector3(0.58, 0.72, 0.34), Vector3(0, 0.34, 0), fabric, Vector3(deg_to_rad(-5), 0, 0))
+	_prop_part(root, "TopLid", Vector3(0.54, 0.16, 0.36), Vector3(0, 0.72, -0.01), dark)
+	_prop_part(root, "FrontPocket", Vector3(0.43, 0.27, 0.12), Vector3(0, 0.30, -0.22), dark)
+	_prop_part(root, "PocketFlap", Vector3(0.45, 0.09, 0.14), Vector3(0, 0.47, -0.23), trim)
+	_prop_part(root, "SidePocketLeft", Vector3(0.13, 0.25, 0.22), Vector3(-0.31, 0.25, 0.02), dark)
+	_prop_part(root, "SidePocketRight", Vector3(0.13, 0.25, 0.22), Vector3(0.31, 0.25, 0.02), dark)
+	for side in [-1.0, 1.0]:
+		_prop_part(root, "ShoulderStrap_%s" % str(side), Vector3(0.12, 0.52, 0.075), Vector3(side * 0.2, 0.32, 0.19), trim, Vector3(0, 0, side * 0.18))
+		_prop_part(root, "Buckle_%s" % str(side), Vector3(0.09, 0.045, 0.025), Vector3(side * 0.2, 0.15, 0.235), metal)
+	_prop_part(root, "Zipper", Vector3(0.018, 0.42, 0.012), Vector3(0.18, 0.38, -0.286), metal)
+	_prop_part(root, "CarryHandle", Vector3(0.22, 0.045, 0.07), Vector3(0, 0.82, 0.02), dark)
+	var shape := BoxShape3D.new()
+	shape.size = Vector3(0.7, 0.95, 0.52)
+	var collision := CollisionShape3D.new()
+	collision.shape = shape
+	collision.position.y = 0.38
+	root.add_child(collision)
+
+
+func _build_camera_prop(node_name: String, position: Vector3) -> void:
+	var root := StaticBody3D.new()
+	root.name = node_name
+	root.position = position
+	root.rotation = Vector3(deg_to_rad(12), deg_to_rad(36), deg_to_rad(18))
+	add_child(root)
+	var body_mat := _make_prop_material(Color(0.045, 0.052, 0.055), 0.52)
+	var rubber := _make_prop_material(Color(0.012, 0.015, 0.016), 0.92)
+	_prop_part(root, "CameraBody", Vector3(0.34, 0.23, 0.16), Vector3.ZERO, body_mat)
+	_prop_part(root, "Grip", Vector3(0.11, 0.19, 0.17), Vector3(-0.13, 0, 0), rubber)
+	var lens := MeshInstance3D.new()
+	var lens_mesh := CylinderMesh.new()
+	lens_mesh.top_radius = 0.085
+	lens_mesh.bottom_radius = 0.10
+	lens_mesh.height = 0.11
+	lens.mesh = lens_mesh
+	lens.position = Vector3(0.04, 0, -0.13)
+	lens.rotation.x = deg_to_rad(90)
+	lens.material_override = rubber
+	root.add_child(lens)
+	_prop_part(root, "Viewfinder", Vector3(0.12, 0.055, 0.08), Vector3(0.05, 0.15, 0), rubber)
+	_prop_part(root, "ShutterButton", Vector3(0.045, 0.025, 0.04), Vector3(0.12, 0.13, 0.03), _make_prop_material(Color(0.35, 0.08, 0.045), 0.4, 0.2))
+	var shape := BoxShape3D.new()
+	shape.size = Vector3(0.42, 0.3, 0.3)
+	var collision := CollisionShape3D.new()
+	collision.shape = shape
+	root.add_child(collision)
+
+
+func _build_jacket_prop(node_name: String, position: Vector3) -> void:
+	var root := Node3D.new()
+	root.name = node_name
+	root.position = position
+	root.rotation = Vector3(deg_to_rad(8), deg_to_rad(18), deg_to_rad(76))
+	add_child(root)
+	var cloth := _make_prop_material(Color(0.18, 0.055, 0.032), 1.0)
+	var sleeve := _make_prop_material(Color(0.12, 0.038, 0.025), 1.0)
+	_prop_part(root, "JacketTorso", Vector3(0.48, 0.58, 0.19), Vector3(0, 0.28, 0), cloth)
+	_prop_part(root, "LeftSleeve", Vector3(0.18, 0.48, 0.17), Vector3(-0.31, 0.22, -0.01), sleeve, Vector3(0, 0, deg_to_rad(-42)))
+	_prop_part(root, "RightSleeve", Vector3(0.18, 0.45, 0.17), Vector3(0.31, 0.20, 0.02), sleeve, Vector3(0, 0, deg_to_rad(48)))
+	_prop_part(root, "Collar", Vector3(0.24, 0.10, 0.21), Vector3(0, 0.57, 0), sleeve)
+	_prop_part(root, "Zipper", Vector3(0.012, 0.40, 0.012), Vector3(0, 0.28, -0.103), _make_prop_material(Color(0.25, 0.23, 0.18), 0.35, 0.6))
+	_prop_part(root, "ChestPocket", Vector3(0.14, 0.13, 0.025), Vector3(0.12, 0.39, -0.11), sleeve)
+	root.add_to_group("interactable")
+
+
+func _build_forest_debris(node_name: String, position: Vector3, rng: RandomNumberGenerator) -> void:
+	var root := Node3D.new()
+	root.name = node_name
+	root.position = position
+	root.rotation.y = rng.randf_range(0.0, TAU)
+	add_child(root)
+	var wood := _make_prop_material(Color(0.105, 0.068, 0.038), 1.0)
+	for branch in range(rng.randi_range(2, 4)):
+		var twig := MeshInstance3D.new()
+		var mesh := CylinderMesh.new()
+		mesh.top_radius = 0.008
+		mesh.bottom_radius = rng.randf_range(0.025, 0.055)
+		mesh.height = rng.randf_range(0.45, 1.5)
+		mesh.radial_segments = 5
+		twig.mesh = mesh
+		twig.position = Vector3(rng.randf_range(-0.5, 0.5), 0.04, rng.randf_range(-0.5, 0.5))
+		twig.rotation = Vector3(deg_to_rad(82), rng.randf_range(0, TAU), deg_to_rad(rng.randf_range(-20, 20)))
+		twig.material_override = wood
+		root.add_child(twig)
+
+
+func _build_corpse(position: Vector3) -> void:
+	var body := StaticBody3D.new()
+	body.name = "LostFriendBody"
+	body.position = position
+	body.rotation.y = 0.8
+	add_child(body)
+	var skin := _make_prop_material(Color(0.27, 0.19, 0.15), 0.92)
+	var shirt := _make_prop_material(Color(0.12, 0.045, 0.035), 1.0)
+	var pants := _make_prop_material(Color(0.045, 0.065, 0.055), 1.0)
+	var boots := _make_prop_material(Color(0.025, 0.022, 0.018), 0.85)
+	var torso := MeshInstance3D.new()
+	var torso_mesh := CapsuleMesh.new()
+	torso_mesh.radius = 0.27
+	torso_mesh.height = 0.82
+	torso.mesh = torso_mesh
+	torso.position = Vector3(0, 0.34, 0)
+	torso.rotation.z = deg_to_rad(82)
+	torso.material_override = shirt
+	body.add_child(torso)
+	var pelvis := MeshInstance3D.new()
+	var pelvis_mesh := CapsuleMesh.new()
+	pelvis_mesh.radius = 0.23
+	pelvis_mesh.height = 0.52
+	pelvis.mesh = pelvis_mesh
+	pelvis.position = Vector3(-0.42, 0.28, 0)
+	pelvis.rotation.z = deg_to_rad(78)
+	pelvis.material_override = pants
+	body.add_child(pelvis)
+	var head := MeshInstance3D.new()
+	var head_mesh := SphereMesh.new()
+	head_mesh.radius = 0.19
+	head_mesh.height = 0.38
+	head.mesh = head_mesh
+	head.position = Vector3(0.48, 0.19, 0)
+	head.material_override = skin
+	body.add_child(head)
+	var hair := MeshInstance3D.new()
+	var hair_mesh := SphereMesh.new()
+	hair_mesh.radius = 0.195
+	hair_mesh.height = 0.39
+	hair.mesh = hair_mesh
+	hair.position = Vector3(0.49, 0.29, 0)
+	hair.material_override = _make_prop_material(Color(0.025, 0.018, 0.014), 1.0)
+	body.add_child(hair)
+	for side in [-1.0, 1.0]:
+		var arm := MeshInstance3D.new()
+		var arm_mesh := CapsuleMesh.new()
+		arm_mesh.radius = 0.085
+		arm_mesh.height = 0.64
+		arm.mesh = arm_mesh
+		arm.position = Vector3(0.03, 0.23, side * 0.34)
+		arm.rotation = Vector3(side * deg_to_rad(22), 0, deg_to_rad(68 * side))
+		arm.material_override = shirt
+		body.add_child(arm)
+		var hand := MeshInstance3D.new()
+		var hand_mesh := SphereMesh.new()
+		hand_mesh.radius = 0.075
+		hand.mesh = hand_mesh
+		hand.position = Vector3(0.25, 0.12, side * 0.48)
+		hand.material_override = skin
+		body.add_child(hand)
+		var leg := MeshInstance3D.new()
+		var leg_mesh := CapsuleMesh.new()
+		leg_mesh.radius = 0.11
+		leg_mesh.height = 0.72
+		leg.mesh = leg_mesh
+		leg.position = Vector3(-0.58, 0.22, side * 0.13)
+		leg.rotation.z = deg_to_rad(82 + side * 7)
+		leg.material_override = pants
+		body.add_child(leg)
+		var boot := MeshInstance3D.new()
+		var boot_mesh := BoxMesh.new()
+		boot_mesh.size = Vector3(0.28, 0.14, 0.16)
+		boot.mesh = boot_mesh
+		boot.position = Vector3(-0.91, 0.11, side * 0.14)
+		boot.material_override = boots
+		body.add_child(boot)
+	var collision := CollisionShape3D.new()
+	var shape := SphereShape3D.new()
+	shape.radius = 0.95
+	collision.shape = shape
+	collision.position = Vector3(-0.1, 0.28, 0)
+	body.add_child(collision)
+	body.add_to_group("interactable")
+	body.set_meta("clue_number", 5)
+	body.set_meta("interaction_text", "É um dos seus amigos. Você reconhece a pulseira. Há pegadas pequenas ao redor do corpo... e algo observava daqui.")
 
 
 func _set_clue(node_name: String, clue_number: int, clue_text: String) -> void:
@@ -507,10 +772,15 @@ func _build_ui() -> void:
 	map_style.content_margin_bottom = 9.0
 	map_panel.add_theme_stylebox_override("panel", map_style)
 	layer.add_child(map_panel)
+	var minimap := TrailMiniMap.new()
+	minimap.name = "TrailMiniMap"
+	minimap.world = self
+	minimap.custom_minimum_size = Vector2(188, 118)
+	map_panel.add_child(minimap)
 	map_label = Label.new()
-	map_label.name = "TrailMiniMap"
-	map_label.text = "MAPA DA TRILHA\\nVOCÊ  ●\\nACAMPAMENTO  ✓\\nPISTAS  0/5\\nCLAREIRA  ?"
-	map_label.add_theme_font_size_override("font_size", 14)
+	map_label.name = "TrailMiniMapStatus"
+	map_label.text = "VOCÊ  ●   PISTAS  0/5"
+	map_label.add_theme_font_size_override("font_size", 11)
 	map_label.add_theme_color_override("font_color", Color(0.82, 0.88, 0.77))
 	map_panel.add_child(map_label)
 
