@@ -45,6 +45,8 @@ jobs:
           find "$TMP_DIR/unpacked" -type f | while IFS= read -r file; do cp "$file" "$TEMPLATE_DIR/"; done
           test -f "$TEMPLATE_DIR/web_nothreads_debug.zip"
           test -f "$TEMPLATE_DIR/web_nothreads_release.zip"
+          test -f "$TEMPLATE_DIR/windows_debug_x86_64.exe"
+          test -f "$TEMPLATE_DIR/windows_release_x86_64.exe"
 
       - name: Validate project files
         run: |
@@ -63,6 +65,10 @@ jobs:
           grep -q "H-001" docs/visual-bible/ASSET_CATALOG.csv
           grep -q "F-008" docs/visual-bible/ASSET_CATALOG.csv
           grep -q "TrailMiniMap" game/scripts/opening_world.gd
+          grep -q 'Vector2(-forward.x, -forward.z)' game/scripts/opening_world.gd
+          grep -q 'jungle_rainforest_tree.glb' game/scripts/opening_world.gd
+          grep -q 'tree_fern.glb' game/scripts/opening_world.gd
+          grep -q 'name="Windows Desktop"' game/export_presets.cfg
           grep -q 'GraphicsQuality=' game/project.godot
           grep -q 'renderer/rendering_method.web="gl_compatibility"' game/project.godot
           grep -q 'res://scripts/player_controller.gd' game/scenes/camp_opening.tscn
@@ -81,6 +87,8 @@ jobs:
           test -s game/assets/polyhaven/bark_brown/bark_brown_diff.jpg
           test -s game/assets/polyhaven/leafy_grass/leafy_grass_diff.jpg
           test -s game/assets/polyhaven/models/forest_oak/forest_oak.glb
+          test -s game/assets/polyhaven/models/jungle_rainforest_tree/jungle_rainforest_tree.glb
+          test -s game/assets/polyhaven/models/tree_fern/tree_fern.glb
           find game/assets/polyhaven -type f -printf '%p %s bytes\\n' | sort
 
       - name: Import and validate Godot project
@@ -117,7 +125,31 @@ jobs:
           test -s game/build/web/index.html
           find game/build/web -maxdepth 1 -type f -printf '%f %s bytes\\n' | sort
 
-      - name: Upload web build
+      - name: Upload browser compatibility build
+        uses: actions/upload-artifact@v4
+        with:
+          name: ultimo-acampamento-web-compatibility
+          path: game/build/web/
+          if-no-files-found: error
+          retention-days: 14
+
+      - name: Export native Windows desktop build (Forward+)
+        run: |
+          set -eu
+          mkdir -p game/build/windows
+          godot --headless --path game --export-release "Windows Desktop" build/windows/O_Ultimo_Acampamento.exe
+          test -s game/build/windows/O_Ultimo_Acampamento.exe
+          ls -lh game/build/windows/
+
+      - name: Upload native Windows PC build
+        uses: actions/upload-artifact@v4
+        with:
+          name: ultimo-acampamento-pc-windows-forward-plus
+          path: game/build/windows/
+          if-no-files-found: error
+          retention-days: 14
+
+      - name: Upload web build for GitHub Pages
         uses: actions/upload-pages-artifact@v3
         with:
           path: game/build/web
