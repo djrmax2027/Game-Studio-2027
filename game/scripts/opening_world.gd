@@ -12,6 +12,7 @@ var opening_trigger: Area3D
 var bracelet_found := false
 var _pbr_texture_cache: Dictionary = {}
 var _forest_tree_scene: PackedScene
+var _forest_rainforest_scene: PackedScene
 var _forest_fern_scene: PackedScene
 var clues_found := 0
 var curupira_shown := false
@@ -78,7 +79,7 @@ class TrailMiniMap extends Control:
 				# The map's vertical axis is inverted relative to world Z.
 				# Use body yaw (not camera pitch) for a stable heading arrow.
 				var forward := -player.global_transform.basis.z
-				var direction := Vector2(forward.x, -forward.z).normalized()
+				var direction := Vector2(-forward.x, -forward.z).normalized()
 				if direction.length_squared() < 0.001:
 					direction = Vector2.UP
 				var side := Vector2(-direction.y, direction.x)
@@ -183,7 +184,7 @@ func _build_forest_edge() -> void:
 	# Large playable forest: a wide clearing and multiple dense tree belts.
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 80421
-	for i in range(270):
+	for i in range(150):
 		var x := rng.randf_range(-88.0, 88.0)
 		var z := rng.randf_range(-145.0, -12.0)
 		# Keep a winding investigation corridor readable, not an empty straight tunnel.
@@ -197,7 +198,7 @@ func _build_forest_edge() -> void:
 		_add_realistic_forest_tree(i, tree_position, height, radius, bark, rng)
 
 	# Fewer, fuller clumps reduce tiny draw calls while retaining forest cover.
-	for i in range(320):
+	for i in range(180):
 		var x := rng.randf_range(-86.0, 86.0)
 		var z := rng.randf_range(-143.0, -8.0)
 		if absf(x) < 7.0 and z > -54.0:
@@ -467,9 +468,13 @@ func _set_clue(node_name: String, clue_number: int, clue_text: String) -> void:
 
 
 func _add_realistic_forest_tree(index: int, base: Vector3, fallback_height: float, radius: float, bark: Color, rng: RandomNumberGenerator) -> void:
-	if _forest_tree_scene == null:
+	if _forest_tree_scene == null and ResourceLoader.exists("res://assets/polyhaven/models/forest_oak/forest_oak.glb"):
 		_forest_tree_scene = load("res://assets/polyhaven/models/forest_oak/forest_oak.glb") as PackedScene
-	if _forest_tree_scene == null:
+	if _forest_rainforest_scene == null and ResourceLoader.exists("res://assets/polyhaven/models/jungle_rainforest_tree/jungle_rainforest_tree.glb"):
+		_forest_rainforest_scene = load("res://assets/polyhaven/models/jungle_rainforest_tree/jungle_rainforest_tree.glb") as PackedScene
+	var use_rainforest := index % 2 == 0 and _forest_rainforest_scene != null
+	var source_scene: PackedScene = _forest_rainforest_scene if use_rainforest else _forest_tree_scene
+	if source_scene == null:
 		_add_forest_trunk(index, base, fallback_height, radius, bark, rng)
 		_add_forest_crown(index, base + Vector3(0.0, fallback_height * 0.72, 0.0), rng)
 		_add_forest_roots(index, base, radius, rng)
@@ -479,12 +484,14 @@ func _add_realistic_forest_tree(index: int, base: Vector3, fallback_height: floa
 	tree_body.name = "PhotorealisticForestTree_%02d" % index
 	tree_body.position = base
 	tree_body.rotation.y = rng.randf_range(0.0, TAU)
-	var tree := _forest_tree_scene.instantiate() as Node3D
+	var tree := source_scene.instantiate() as Node3D
 	if tree == null:
 		tree_body.queue_free()
 		return
-	# Source model is 22.46 m tall. Normalize it to the designed forest height.
-	var size := fallback_height / 22.46 * rng.randf_range(0.94, 1.06)
+	# The rainforest GLB is 1.89 m tall; the oak source is 22.46 m.
+	# Normalize both real meshes to the designed 6–10 m canopy height.
+	var source_height := 1.89 if use_rainforest else 22.46
+	var size := fallback_height / source_height * rng.randf_range(0.94, 1.06)
 	tree.scale = Vector3.ONE * size
 	tree_body.add_child(tree)
 	var collision := CollisionShape3D.new()
@@ -498,6 +505,8 @@ func _add_realistic_forest_tree(index: int, base: Vector3, fallback_height: floa
 
 
 func _add_realistic_forest_fern(node_name: String, position: Vector3, rng: RandomNumberGenerator) -> void:
+	if _forest_fern_scene == null and ResourceLoader.exists("res://assets/polyhaven/models/tree_fern/tree_fern.glb"):
+		_forest_fern_scene = load("res://assets/polyhaven/models/tree_fern/tree_fern.glb") as PackedScene
 	if _forest_fern_scene == null:
 		_add_undergrowth(node_name, position, rng)
 		return
