@@ -107,7 +107,7 @@ def main():
         model_path = download_model(asset_id, folder_name)
         manifest.append(f"Model: {asset_id} -> {model_path} (Poly Haven, CC0)")
 
-    (ROOT / "ASSET_CREDITS.txt").write_text("\\n".join(manifest) + "\\n", encoding="utf-8")
+    (ROOT / "ASSET_CREDITS.txt").write_text("\n".join(manifest) + "\n", encoding="utf-8")
     required = [
         ROOT / "forest_ground" / "forest_ground_diff.jpg",
         ROOT / "mud_forest" / "mud_forest_diff.jpg",
