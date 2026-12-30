@@ -3,13 +3,14 @@
 import argparse
 import bpy
 import os
+import sys
 
 
 def parse_args():
     parser = argparse.ArgumentParser()
     parser.add_argument("--input", required=True)
     parser.add_argument("--output", required=True)
-    return parser.parse_args(bpy.context.argv[bpy.context.argv.index("--") + 1:])
+    return parser.parse_args(sys.argv[sys.argv.index("--") + 1:])
 
 
 def main():
