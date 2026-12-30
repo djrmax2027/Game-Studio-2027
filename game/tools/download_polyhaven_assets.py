@@ -75,7 +75,6 @@ ASSET_MODELS = {"tree_stump_01": "forest_stump"}
 EXTERNAL_MODELS = {
     "forest_oak": "https://stuffin3d.com/assets/mediterranean-pedunculate-oak.glb",
     "jungle_rainforest_tree": "https://mint.gg/free-3d-models/download/jungle-rainforest-tree.glb",
-    "tree_fern": "https://tevy.dev/models/tree-fern/v1/lod1.glb",
 }
 
 
@@ -106,7 +105,6 @@ def main():
         source_label = {
             "forest_oak": "Stuffin3D Mediterranean Pedunculate Oak",
             "jungle_rainforest_tree": "Mint Jungle Rainforest Tree (CC0 1.0)",
-            "tree_fern": "tevy Tree Fern LOD1 (CC0 1.0)",
         }.get(folder_name, folder_name)
         manifest.append(f"{source_label} | GLB | CC0 | {model_paths[folder_name]}")
         print("Downloaded licensed model", destination, os.path.getsize(destination), "bytes")
