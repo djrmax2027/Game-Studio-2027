@@ -78,7 +78,9 @@ class TrailMiniMap extends Control:
 				# The map's vertical axis is inverted relative to world Z.
 				# Use body yaw (not camera pitch) for a stable heading arrow.
 				var forward := -player.global_transform.basis.z
-				var direction := Vector2(forward.x, -forward.z).normalized()
+				# The player-facing marker was mirrored horizontally on the minimap.
+				# Invert the projected X component so right/left turns match the visible avatar.
+				var direction := Vector2(-forward.x, -forward.z).normalized()
 				if direction.length_squared() < 0.001:
 					direction = Vector2.UP
 				var side := Vector2(-direction.y, direction.x)
