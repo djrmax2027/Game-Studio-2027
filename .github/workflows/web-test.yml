@@ -27,7 +27,7 @@ jobs:
     container:
       image: barichello/godot-ci:4.4.1
     steps:
-      - name: Checkout tested lighting improvement branch
+      - name: Checkout tested desktop ultra-realism branch
         uses: actions/checkout@v4
         with:
           ref: ${{ inputs.target_branch || github.ref }}
@@ -53,6 +53,17 @@ jobs:
           find "$TMP_DIR/unpacked" -type f | while IFS= read -r file; do cp "$file" "$TEMPLATE_DIR/"; done
           test -f "$TEMPLATE_DIR/web_nothreads_debug.zip"
           test -f "$TEMPLATE_DIR/web_nothreads_release.zip"
+
+      - name: Download CC0 photorealistic PBR textures and forest models
+        run: |
+          set -eu
+          python3 game/tools/download_polyhaven_assets.py
+          test -s game/assets/polyhaven/forest_ground/forest_ground_diff.jpg
+          test -s game/assets/polyhaven/mud_forest/mud_forest_diff.jpg
+          test -s game/assets/polyhaven/bark_brown/bark_brown_diff.jpg
+          test -s game/assets/polyhaven/leafy_grass/leafy_grass_diff.jpg
+          test -s game/assets/polyhaven/models/forest_oak/forest_oak.glb
+          find game/assets/polyhaven -type f -printf '%p %s bytes\\n' | sort
 
       - name: Validate project files
         run: |
