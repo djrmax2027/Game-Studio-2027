@@ -468,7 +468,10 @@ func _set_clue(node_name: String, clue_number: int, clue_text: String) -> void:
 
 func _add_realistic_forest_tree(index: int, base: Vector3, fallback_height: float, radius: float, bark: Color, rng: RandomNumberGenerator) -> void:
 	if _forest_tree_scene == null:
-		_forest_tree_scene = load("res://assets/polyhaven/models/forest_oak/forest_oak.glb") as PackedScene
+		var tree_path := "res://assets/polyhaven/models/forest_oak/forest_oak.glb"
+		# Avoid repeated failed resource loads when the optional model is not installed.
+		if ResourceLoader.exists(tree_path):
+			_forest_tree_scene = load(tree_path) as PackedScene
 	if _forest_tree_scene == null:
 		_add_forest_trunk(index, base, fallback_height, radius, bark, rng)
 		_add_forest_crown(index, base + Vector3(0.0, fallback_height * 0.72, 0.0), rng)
