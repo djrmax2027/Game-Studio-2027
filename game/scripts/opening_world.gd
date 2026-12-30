@@ -472,7 +472,7 @@ func _add_realistic_forest_tree(index: int, base: Vector3, fallback_height: floa
 		_forest_tree_scene = load("res://assets/polyhaven/models/forest_oak/forest_oak.glb") as PackedScene
 	if _forest_rainforest_scene == null and ResourceLoader.exists("res://assets/polyhaven/models/jungle_rainforest_tree/jungle_rainforest_tree.glb"):
 		_forest_rainforest_scene = load("res://assets/polyhaven/models/jungle_rainforest_tree/jungle_rainforest_tree.glb") as PackedScene
-	var use_rainforest := index % 2 == 0 and _forest_rainforest_scene != null
+	var use_rainforest := _forest_rainforest_scene != null and (index % 2 == 0 or _forest_tree_scene == null)
 	var source_scene: PackedScene = _forest_rainforest_scene if use_rainforest else _forest_tree_scene
 	if source_scene == null:
 		_add_forest_trunk(index, base, fallback_height, radius, bark, rng)
