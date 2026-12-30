@@ -75,13 +75,23 @@ class TrailMiniMap extends Control:
 			var player := world.get_node_or_null("Player") as Node3D
 			if player:
 				var player_pos := _map_point(area, player.global_position)
+				# The map's vertical axis is inverted relative to world Z.
+				# Use body yaw (not camera pitch) for a stable heading arrow.
 				var forward := -player.global_transform.basis.z
-				var direction := Vector2(forward.x, forward.z).normalized()
-				draw_line(player_pos, player_pos + direction * 11.0, Color(0.16, 0.86, 1.0), 2.5)
-				var side := Vector2(-direction.y, direction.x) * 4.0
-				var tip := player_pos + direction * 5.0
-				draw_colored_polygon(PackedVector2Array([tip, player_pos - direction * 4.0 + side, player_pos - direction * 4.0 - side]), Color(0.12, 0.82, 1.0))
-				draw_circle(player_pos, 4.0, Color(0.12, 0.82, 1.0))
+				var direction := Vector2(forward.x, -forward.z).normalized()
+				if direction.length_squared() < 0.001:
+					direction = Vector2.UP
+				var side := Vector2(-direction.y, direction.x)
+				var tip := player_pos + direction * 10.0
+				var shoulder_left := player_pos + direction * 1.0 + side * 5.2
+				var shoulder_right := player_pos + direction * 1.0 - side * 5.2
+				var tail_left := player_pos - direction * 7.0 + side * 2.2
+				var tail_right := player_pos - direction * 7.0 - side * 2.2
+				draw_circle(player_pos, 8.0, Color(0.0, 0.0, 0.0, 0.72))
+				draw_colored_polygon(PackedVector2Array([tip, shoulder_left, tail_left, tail_right, shoulder_right]), Color(0.04, 0.82, 1.0, 1.0))
+				draw_polyline(PackedVector2Array([tip, shoulder_left, tail_left, tail_right, shoulder_right, tip]), Color(0.82, 0.97, 1.0, 1.0), 1.4)
+				draw_circle(player_pos, 2.2, Color(0.02, 0.10, 0.13, 1.0))
+				draw_string(ThemeDB.fallback_font, Vector2(area.position.x + area.size.x * 0.5 - 3.0, area.position.y + 12.0), "N", HORIZONTAL_ALIGNMENT_CENTER, -1, 10, Color(0.88, 0.94, 0.84))
 		draw_rect(area, Color(0.48, 0.58, 0.42, 0.92), false, 1.0)
 
 
@@ -134,8 +144,9 @@ func _build_environment() -> void:
 	var ground_mesh := get_node_or_null("Ground/MeshInstance3D") as MeshInstance3D
 	if ground_mesh:
 		var ground_material := _make_pbr_material("forest_ground", 42.0)
-		if ground_material:
-			ground_mesh.material_override = ground_material
+		if ground_material == null:
+			ground_material = _make_ground_fallback_material()
+		ground_mesh.material_override = ground_material
 	_build_ground_layers()
 
 func _build_tent() -> void:
@@ -185,7 +196,8 @@ func _build_forest_edge() -> void:
 		forest_map_points.append(tree_position)
 		_add_realistic_forest_tree(i, tree_position, height, radius, bark, rng)
 
-	for i in range(760):
+	# Fewer, fuller clumps reduce tiny draw calls while retaining forest cover.
+	for i in range(320):
 		var x := rng.randf_range(-86.0, 86.0)
 		var z := rng.randf_range(-143.0, -8.0)
 		if absf(x) < 7.0 and z > -54.0:
@@ -622,7 +634,7 @@ func _add_undergrowth(node_name: String, position: Vector3, rng: RandomNumberGen
 	clump.position = position
 	add_child(clump)
 	var leaf_colors := [Color(0.035, 0.105, 0.045), Color(0.06, 0.16, 0.065), Color(0.11, 0.19, 0.075)]
-	for leaf in range(5):
+	for leaf in range(4):
 		var blade := MeshInstance3D.new()
 		var mesh := CylinderMesh.new()
 		mesh.bottom_radius = rng.randf_range(0.09, 0.17)
@@ -665,6 +677,8 @@ func _build_ground_layers() -> void:
 	rng.seed = 19027
 	var mud_material := _make_pbr_material("mud_forest", 2.2)
 	var leaf_litter_material := _make_pbr_material("forest_ground", 5.5)
+	if leaf_litter_material == null:
+		leaf_litter_material = _make_ground_fallback_material()
 	for i in range(34):
 		var patch := MeshInstance3D.new()
 		patch.name = "ForestFloorDetail_%02d" % i
@@ -675,9 +689,29 @@ func _build_ground_layers() -> void:
 		patch.rotation.y = rng.randf_range(0.0, TAU)
 		if i % 3 == 0 and mud_material != null:
 			patch.material_override = mud_material
-		elif leaf_litter_material != null:
+		else:
 			patch.material_override = leaf_litter_material
 		add_child(patch)
+
+
+# Fallback is earthy so missing PBR downloads never expose a grey terrain.
+func _make_ground_fallback_material() -> StandardMaterial3D:
+	var material := StandardMaterial3D.new()
+	material.albedo_color = Color(0.19, 0.145, 0.095, 1.0)
+	material.roughness = 1.0
+	material.uv1_scale = Vector3(38.0, 38.0, 1.0)
+	var noise := FastNoiseLite.new()
+	noise.noise_type = FastNoiseLite.TYPE_SIMPLEX
+	noise.frequency = 0.045
+	noise.fractal_octaves = 4
+	var noise_texture := NoiseTexture2D.new()
+	noise_texture.noise = noise
+	noise_texture.width = 512
+	noise_texture.height = 512
+	noise_texture.seamless = true
+	material.albedo_texture = noise_texture
+	material.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
+	return material
 
 
 func _make_pbr_material(asset_name: String, tiling: float) -> StandardMaterial3D:
