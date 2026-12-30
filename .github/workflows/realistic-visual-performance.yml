@@ -25,7 +25,7 @@ jobs:
         run: |
           set -euo pipefail
           sudo apt-get update
-          sudo apt-get install -y wget unzip python3 blender
+          sudo apt-get install -y wget unzip python3 python3-numpy blender
 
       - name: Install Godot 4.4.1 and export templates
         shell: bash
@@ -61,7 +61,8 @@ jobs:
           set -euo pipefail
           TREE_SOURCE="$(find game/assets/polyhaven/models/tree_small_02 -maxdepth 1 -type f | grep -E 'tree_small_02\.(gltf|glb)$' | head -n 1)"
           test -n "$TREE_SOURCE"
-          blender --background --python game/tools/optimize_tree_asset.py -- --input "$TREE_SOURCE" --output game/assets/polyhaven/models/tree_small_02/tree_small_02_optimized.glb
+          NUMPY_PATH="$(python3 -c 'import numpy, pathlib; print(pathlib.Path(numpy.__file__).parent.parent)')"
+          PYTHONPATH="$NUMPY_PATH${PYTHONPATH:+:$PYTHONPATH}" blender --background --python game/tools/optimize_tree_asset.py -- --input "$TREE_SOURCE" --output game/assets/polyhaven/models/tree_small_02/tree_small_02_optimized.glb
           test -s game/assets/polyhaven/models/tree_small_02/tree_small_02_optimized.glb
 
       - name: Verify project and required visual assets
