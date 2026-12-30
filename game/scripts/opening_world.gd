@@ -132,10 +132,10 @@ func _build_environment() -> void:
 	moon.rotation = Vector3(deg_to_rad(-48), deg_to_rad(-28), 0)
 	moon.light_color = Color(0.48, 0.56, 0.78)
 	moon.light_energy = 0.42
-	moon.shadow_enabled = true
+	moon.shadow_enabled = GraphicsQuality.allow_realtime_shadows()
 	moon.shadow_bias = 0.075
 	moon.shadow_normal_bias = 2.0
-	moon.directional_shadow_max_distance = 95.0
+	moon.directional_shadow_max_distance = 95.0 if GraphicsQuality.allow_realtime_shadows() else 38.0
 	moon.directional_shadow_mode = DirectionalLight3D.SHADOW_PARALLEL_4_SPLITS
 	moon.directional_shadow_blend_splits = true
 	add_child(moon)
@@ -183,7 +183,7 @@ func _build_forest_edge() -> void:
 	# Large playable forest: a wide clearing and multiple dense tree belts.
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 80421
-	for i in range(270):
+	for i in range(GraphicsQuality.forest_instance_count(270, 115, 85)):
 		var x := rng.randf_range(-88.0, 88.0)
 		var z := rng.randf_range(-145.0, -12.0)
 		# Keep a winding investigation corridor readable, not an empty straight tunnel.
@@ -197,7 +197,7 @@ func _build_forest_edge() -> void:
 		_add_realistic_forest_tree(i, tree_position, height, radius, bark, rng)
 
 	# Fewer, fuller clumps reduce tiny draw calls while retaining forest cover.
-	for i in range(320):
+	for i in range(GraphicsQuality.forest_instance_count(320, 105, 80)):
 		var x := rng.randf_range(-86.0, 86.0)
 		var z := rng.randf_range(-143.0, -8.0)
 		if absf(x) < 7.0 and z > -54.0:
@@ -205,11 +205,11 @@ func _build_forest_edge() -> void:
 		_add_undergrowth("ForestFern_%03d" % i, Vector3(x, -0.02, z), rng)
 
 	_add_polyhaven_stumps(rng)
-	for i in range(105):
+	for i in range(GraphicsQuality.forest_instance_count(105, 45, 35)):
 		var x := rng.randf_range(-82.0, 82.0)
 		var z := rng.randf_range(-140.0, -10.0)
 		_add_forest_rock("ForestRock_%03d" % i, Vector3(x, 0.02, z), rng)
-	for i in range(190):
+	for i in range(GraphicsQuality.forest_instance_count(190, 70, 50)):
 		var debris_position := Vector3(rng.randf_range(-48.0, 48.0), 0.025, rng.randf_range(-110.0, -7.0))
 		if absf(debris_position.x) < 5.0 and debris_position.z > -48.0:
 			continue
@@ -679,7 +679,7 @@ func _build_ground_layers() -> void:
 	var leaf_litter_material := _make_pbr_material("forest_ground", 5.5)
 	if leaf_litter_material == null:
 		leaf_litter_material = _make_ground_fallback_material()
-	for i in range(34):
+	for i in range(GraphicsQuality.forest_instance_count(34, 16, 12)):
 		var patch := MeshInstance3D.new()
 		patch.name = "ForestFloorDetail_%02d" % i
 		var plane := PlaneMesh.new()
