@@ -72,7 +72,8 @@ jobs:
           test -s game/assets/polyhaven/mud_forest/mud_forest_diff.jpg
           test -s game/assets/polyhaven/bark_brown/bark_brown_diff.jpg
           test -s game/assets/polyhaven/leafy_grass/leafy_grass_diff.jpg
-          test -s game/assets/polyhaven/models/forest_oak/forest_oak.glb
+          test -s game/assets/polyhaven/models/forest_plane_tree/forest_plane_tree.glb
+          test -s game/assets/polyhaven/models/forest_tree_fern/forest_tree_fern.glb
           find game/assets/polyhaven -type f -printf '%p %s bytes\\n' | sort
 
       - name: Import and validate Godot project
