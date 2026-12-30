@@ -1,0 +1,85 @@
+name: Realistic visual and performance validation
+
+on:
+  push:
+    branches:
+      - feature/realistic-visual-performance-overhaul
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: realistic-visual-performance-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Install system tools
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y wget unzip python3
+
+      - name: Install Godot 4.4.1 and export templates
+        shell: bash
+        run: |
+          set -euo pipefail
+          VERSION="4.4.1"
+          mkdir -p "$RUNNER_TEMP/godot" "$HOME/.local/share/godot/export_templates/${VERSION}.stable"
+          wget -q "https://github.com/godotengine/godot/releases/download/${VERSION}-stable/Godot_v${VERSION}-stable_linux.x86_64.zip" -O "$RUNNER_TEMP/godot/godot.zip"
+          unzip -q "$RUNNER_TEMP/godot/godot.zip" -d "$RUNNER_TEMP/godot/bin"
+          GODOT_BIN="$(find "$RUNNER_TEMP/godot/bin" -type f -name 'Godot_v*' | head -n 1)"
+          test -n "$GODOT_BIN"
+          chmod +x "$GODOT_BIN"
+          echo "GODOT_BIN=$GODOT_BIN" >> "$GITHUB_ENV"
+          wget -q "https://github.com/godotengine/godot/releases/download/${VERSION}-stable/Godot_v${VERSION}-stable_export_templates.tpz" -O "$RUNNER_TEMP/godot/templates.tpz"
+          mkdir -p "$RUNNER_TEMP/godot/templates"
+          unzip -q "$RUNNER_TEMP/godot/templates.tpz" -d "$RUNNER_TEMP/godot/templates"
+          cp -R "$RUNNER_TEMP/godot/templates/templates/." "$HOME/.local/share/godot/export_templates/${VERSION}.stable/"
+          test -f "$HOME/.local/share/godot/export_templates/${VERSION}.stable/web_nothreads_release.zip"
+          "$GODOT_BIN" --version
+
+      - name: Verify project and required scene files
+        run: |
+          set -euo pipefail
+          test -s game/project.godot
+          test -s game/scenes/camp_opening.tscn
+          test -s game/scripts/opening_world.gd
+          test -s game/scripts/player_controller.gd
+          test -s game/scripts/graphics_quality.gd
+          test -s game/export_presets.cfg
+          python3 --version
+
+      - name: Import project and parse scripts
+        run: |
+          set -euo pipefail
+          "$GODOT_BIN" --headless --path game --editor --quit 2>&1 | tee "$RUNNER_TEMP/godot-import.log"
+          ! grep -E 'SCRIPT ERROR:|Parse Error:|Failed to load script' "$RUNNER_TEMP/godot-import.log"
+
+      - name: Opening scene smoke test
+        run: |
+          set -euo pipefail
+          "$GODOT_BIN" --headless --path game --quit-after 12 2>&1 | tee "$RUNNER_TEMP/godot-runtime.log"
+          ! grep -E 'SCRIPT ERROR:|Parse Error:|Failed to load script|ERROR:' "$RUNNER_TEMP/godot-runtime.log"
+
+      - name: Export Web build
+        run: |
+          set -euo pipefail
+          mkdir -p game/build/web
+          "$GODOT_BIN" --headless --path game --export-release "Web" build/web/index.html
+          test -s game/build/web/index.html
+          test -s game/build/web/index.pck
+
+      - name: Upload Web build for review
+        uses: actions/upload-artifact@v4
+        with:
+          name: ultimo-acampamento-web-validation
+          path: game/build/web/
+          if-no-files-found: error
+          retention-days: 7
