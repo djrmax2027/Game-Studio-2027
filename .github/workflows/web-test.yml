@@ -94,11 +94,12 @@ jobs:
       - name: Import and validate Godot project
         run: |
           set -eu
-          godot --headless --path game --editor --quit > /tmp/godot-import.log 2>&1 || {
+          godot --headless --path game --editor --import --quit > /tmp/godot-import.log 2>&1 || {
             cat /tmp/godot-import.log
             exit 1
           }
           cat /tmp/godot-import.log
+          test -d game/.godot/imported
           if grep -E 'SCRIPT ERROR:|Parse Error:|Failed to load script' /tmp/godot-import.log; then
             echo "Godot reported script errors; refusing to publish."
             exit 1
