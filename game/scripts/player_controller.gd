@@ -14,6 +14,16 @@ var camera_pitch: float = 0.0
 func _ready() -> void:
 	if not OS.has_feature("web"):
 		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+	# Realtime spotlight shadows cause a large GPU cost in WebGL and on phones.
+	flashlight.shadow_enabled = GraphicsQuality.allow_realtime_shadows()
+	if GraphicsQuality.is_lightweight_profile():
+		flashlight.spot_range = 34.0
+		flashlight.spot_angle = 52.0
+		flashlight.light_energy = 13.0
+	else:
+		flashlight.spot_range = 48.0
+		flashlight.spot_angle = 46.0
+		flashlight.light_energy = 18.0
 
 func _input(event: InputEvent) -> void:
 	# On phones, drag on the right half of the screen to look around.
