@@ -19,40 +19,70 @@ var corpse_zone: Area3D
 var forest_map_points: Array[Vector3] = []
 
 class TrailMiniMap extends Control:
+	const WORLD_LEFT := -95.0
+	const WORLD_RIGHT := 95.0
+	const WORLD_TOP := 12.0
+	const WORLD_BOTTOM := -150.0
+	const CLUES := [
+		Vector3(4.2, 0.0, -10.5),
+		Vector3(-4.1, 0.0, -15.5),
+		Vector3(5.8, 0.0, -23.0),
+		Vector3(-3.0, 0.0, -31.0),
+		Vector3(2.5, 0.0, -43.0)
+	]
 	var world: Node3D
+
 	func _process(_delta: float) -> void:
 		queue_redraw()
+
+	func _map_point(area: Rect2, world_position: Vector3) -> Vector2:
+		var px := inverse_lerp(WORLD_LEFT, WORLD_RIGHT, world_position.x)
+		var pz := inverse_lerp(WORLD_TOP, WORLD_BOTTOM, world_position.z)
+		return Vector2(area.position.x + px * area.size.x, area.position.y + pz * area.size.y)
+
 	func _draw() -> void:
-		var area := Rect2(Vector2(2, 2), size - Vector2(4, 4))
-		draw_rect(area, Color(0.035, 0.065, 0.045, 0.96), true)
-		var sx := area.size.x / 60.0
-		var sz := area.size.y / 66.0
-		var origin := Vector2(area.position.x + area.size.x * 0.5, area.position.y + 2.0)
-		for x in range(-30, 31, 10):
-			var gx := origin.x + float(x) * sx
-			draw_line(Vector2(gx, area.position.y), Vector2(gx, area.end.y), Color(0.12, 0.19, 0.13, 0.3), 1.0)
-		for z in range(-50, 9, 10):
-			var gy := origin.y + (8.0 - float(z)) * sz
-			draw_line(Vector2(area.position.x, gy), Vector2(area.end.x, gy), Color(0.12, 0.19, 0.13, 0.3), 1.0)
+		var area := Rect2(Vector2(3, 3), size - Vector2(6, 6))
+		draw_rect(area, Color(0.018, 0.035, 0.027, 0.98), true)
+		for x in range(-90, 91, 15):
+			var p1 := _map_point(area, Vector3(float(x), 0, WORLD_TOP))
+			var p2 := _map_point(area, Vector3(float(x), 0, WORLD_BOTTOM))
+			draw_line(p1, p2, Color(0.20, 0.28, 0.20, 0.22), 1.0)
+		for z in range(-150, 13, 15):
+			var p1 := _map_point(area, Vector3(WORLD_LEFT, 0, float(z)))
+			var p2 := _map_point(area, Vector3(WORLD_RIGHT, 0, float(z)))
+			draw_line(p1, p2, Color(0.20, 0.28, 0.20, 0.22), 1.0)
+
 		if world != null:
 			var forest_points: Array = world.get("forest_map_points")
 			for tree_position in forest_points:
-				if absf(tree_position.x) <= 30.0 and tree_position.z <= 8.0 and tree_position.z >= -58.0:
-					var tp := Vector2(origin.x + tree_position.x * sx, origin.y + (8.0 - tree_position.z) * sz)
-					draw_circle(tp, 2.0, Color(0.12, 0.30, 0.14, 0.95))
+				var tree_pos: Vector3 = tree_position
+				if tree_pos.x >= WORLD_LEFT and tree_pos.x <= WORLD_RIGHT and tree_pos.z <= WORLD_TOP and tree_pos.z >= WORLD_BOTTOM:
+					draw_circle(_map_point(area, tree_pos), 1.35, Color(0.13, 0.34, 0.17, 0.88))
+
 			var trail := PackedVector2Array()
-			for p in [Vector3(0,0,1), Vector3(4.2,0,-10.5), Vector3(-4.1,0,-15.5), Vector3(5.8,0,-23), Vector3(-3,0,-31), Vector3(2.5,0,-43)]:
-				trail.append(Vector2(origin.x + p.x * sx, origin.y + (8.0 - p.z) * sz))
-			draw_polyline(trail, Color(0.72, 0.62, 0.35, 0.9), 2.0)
-			var camp := Vector2(origin.x, origin.y + 7.0 * sz)
-			draw_circle(camp, 4.0, Color(0.9, 0.68, 0.22))
-			var body_marker := Vector2(origin.x + 2.5 * sx, origin.y + 51.0 * sz)
-			draw_circle(body_marker, 3.0, Color(0.72, 0.12, 0.08))
+			for p in [Vector3(0,0,1), Vector3(4.2,0,-10.5), Vector3(-4.1,0,-15.5), Vector3(5.8,0,-23), Vector3(-3,0,-31), Vector3(2.5,0,-43), Vector3(8,0,-60)]:
+				trail.append(_map_point(area, p))
+			draw_polyline(trail, Color(0.82, 0.67, 0.34, 0.92), 2.0)
+
+			draw_circle(_map_point(area, Vector3(0, 0, -8)), 4.0, Color(0.96, 0.68, 0.19))
+			var found := int(world.get("clues_found"))
+			for i in range(CLUES.size()):
+				var clue_color := Color(0.78, 0.76, 0.34) if i < found else Color(0.88, 0.35, 0.16)
+				draw_circle(_map_point(area, CLUES[i]), 3.1, clue_color)
+				draw_string(ThemeDB.fallback_font, _map_point(area, CLUES[i]) + Vector2(4, -3), str(i + 1), HORIZONTAL_ALIGNMENT_LEFT, -1, 8, Color(0.95, 0.92, 0.78))
+
+			draw_circle(_map_point(area, Vector3(2.5, 0, -43)), 5.0, Color(0.72, 0.12, 0.08, 0.55))
 			var player := world.get_node_or_null("Player") as Node3D
 			if player:
-				var pp := Vector2(origin.x + player.global_position.x * sx, origin.y + (8.0 - player.global_position.z) * sz)
-				draw_circle(pp, 5.0, Color(0.12, 0.75, 1.0))
-		draw_rect(area, Color(0.38, 0.48, 0.35, 0.9), false, 1.0)
+				var player_pos := _map_point(area, player.global_position)
+				var forward := -player.global_transform.basis.z
+				var direction := Vector2(forward.x, forward.z).normalized()
+				draw_line(player_pos, player_pos + direction * 11.0, Color(0.16, 0.86, 1.0), 2.5)
+				var side := Vector2(-direction.y, direction.x) * 4.0
+				var tip := player_pos + direction * 5.0
+				draw_colored_polygon(PackedVector2Array([tip, player_pos - direction * 4.0 + side, player_pos - direction * 4.0 - side]), Color(0.12, 0.82, 1.0))
+				draw_circle(player_pos, 4.0, Color(0.12, 0.82, 1.0))
+		draw_rect(area, Color(0.48, 0.58, 0.42, 0.92), false, 1.0)
 
 
 func _ready() -> void:
@@ -729,10 +759,10 @@ func _build_ui() -> void:
 	map_panel.name = "TrailMiniMapPanel"
 	map_panel.anchor_left = 1.0
 	map_panel.anchor_right = 1.0
-	map_panel.offset_left = -236
+	map_panel.offset_left = -252
 	map_panel.offset_right = -22
 	map_panel.offset_top = 24
-	map_panel.offset_bottom = 190
+	map_panel.offset_bottom = 220
 	var map_style := StyleBoxFlat.new()
 	map_style.bg_color = Color(0.012, 0.022, 0.02, 0.84)
 	map_style.border_color = Color(0.38, 0.46, 0.35, 0.8)
@@ -747,11 +777,11 @@ func _build_ui() -> void:
 	var minimap := TrailMiniMap.new()
 	minimap.name = "TrailMiniMap"
 	minimap.world = self
-	minimap.custom_minimum_size = Vector2(188, 118)
+	minimap.custom_minimum_size = Vector2(208, 148)
 	map_panel.add_child(minimap)
 	map_label = Label.new()
 	map_label.name = "TrailMiniMapStatus"
-	map_label.text = "VOCÊ  ●   PISTAS  0/5"
+	map_label.text = "MAPA DE EXPLORAÇÃO  •  PISTAS 0/5"
 	map_label.add_theme_font_size_override("font_size", 11)
 	map_label.add_theme_color_override("font_color", Color(0.82, 0.88, 0.77))
 	map_panel.add_child(map_label)
