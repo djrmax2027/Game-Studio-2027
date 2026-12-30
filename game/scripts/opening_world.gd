@@ -185,7 +185,7 @@ func _build_forest_edge() -> void:
 	# Large playable forest: a wide clearing and multiple dense tree belts.
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 80421
-	for i in range(GraphicsQuality.forest_instance_count(270, 115, 85)):
+	for i in range(GraphicsQuality.forest_instance_count(120, 70, 45)):
 		var x := rng.randf_range(-88.0, 88.0)
 		var z := rng.randf_range(-145.0, -12.0)
 		# Keep a winding investigation corridor readable, not an empty straight tunnel.
@@ -470,10 +470,17 @@ func _set_clue(node_name: String, clue_number: int, clue_text: String) -> void:
 
 func _add_realistic_forest_tree(index: int, base: Vector3, fallback_height: float, radius: float, bark: Color, rng: RandomNumberGenerator) -> void:
 	if _forest_tree_scene == null:
-		var tree_path := "res://assets/polyhaven/models/forest_oak/forest_oak.glb"
-		# Avoid repeated failed resource loads when the optional model is not installed.
-		if ResourceLoader.exists(tree_path):
-			_forest_tree_scene = load(tree_path) as PackedScene
+		# Prefer the CI-optimized Poly Haven model; accept the original glTF/GLB as a fallback.
+		var tree_paths := [
+			"res://assets/polyhaven/models/tree_small_02/tree_small_02_optimized.glb",
+			"res://assets/polyhaven/models/tree_small_02/tree_small_02.glb",
+			"res://assets/polyhaven/models/tree_small_02/tree_small_02.gltf"
+		]
+		for tree_path in tree_paths:
+			if ResourceLoader.exists(tree_path):
+				_forest_tree_scene = load(tree_path) as PackedScene
+				if _forest_tree_scene != null:
+					break
 	if _forest_tree_scene == null:
 		_add_forest_trunk(index, base, fallback_height, radius, bark, rng)
 		_add_forest_crown(index, base + Vector3(0.0, fallback_height * 0.72, 0.0), rng)
@@ -489,7 +496,7 @@ func _add_realistic_forest_tree(index: int, base: Vector3, fallback_height: floa
 		tree_body.queue_free()
 		return
 	# Source model is 22.46 m tall. Normalize it to the designed forest height.
-	var size := fallback_height / 22.46 * rng.randf_range(0.94, 1.06)
+	var size := fallback_height / 4.6 * rng.randf_range(0.94, 1.06)
 	tree.scale = Vector3.ONE * size
 	tree_body.add_child(tree)
 	var collision := CollisionShape3D.new()
